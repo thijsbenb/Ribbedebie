@@ -1,0 +1,47 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Streamlit / secrets
+.streamlit/secrets.toml
+.env
+
+# Persoonlijke Garmin- en dashboarddata
+/data/
+/fit_files/
+*.fit
+*.tcx
+*.gpx
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+
+# Tijdelijke patch-, diagnose- en profielbestanden
+/tmp/
+/tmp_*
+tmp_*
+*.tmp
+*.log
+*.prof
+*.old
+*.orig
+*.bak*
+*.backup*
+*_backup*
+*cleaned*
+
+# Oude scriptversies / testarchief
+/scripts/archive/
+/scripts/active/
+
+# Duplicaat/werkbestanden design
+* - kopie.*
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
