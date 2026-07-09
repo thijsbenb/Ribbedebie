@@ -45,3 +45,10 @@ tmp_*
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Lokale startbestanden
+start_dashboard_*.bat
+
+# Oude / experimentele designbestanden
+/design/frame*.jpg
+/design/p2/
