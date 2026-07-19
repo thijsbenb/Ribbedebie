@@ -1,5 +1,4 @@
 # meedere parameters in te stellen vanaf regel 282
-
 from pathlib import Path
 import base64
 import shutil
@@ -18,15 +17,10 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
-
 # === STARTUP PERFORMANCE DIAGNOSE ===
-
 APP_STARTUP_PERF_START = time.perf_counter()
-
 APP_STARTUP_PERF_LAST = APP_STARTUP_PERF_START
-
 APP_STARTUP_PERF_ROWS = []
-
 def app_startup_perf_mark(label):
     global APP_STARTUP_PERF_LAST
     now = time.perf_counter()
@@ -40,7 +34,6 @@ def app_startup_perf_mark(label):
         }
     )
     APP_STARTUP_PERF_LAST = now
-
 def render_app_startup_perf_log():
     if not APP_STARTUP_PERF_ROWS:
         return
@@ -66,73 +59,46 @@ def render_app_startup_perf_log():
         st.code("\n".join(lines), language="text")
     print("\n".join(lines))
 app_startup_perf_mark("script gestart na imports")
-
 # === EINDE STARTUP PERFORMANCE DIAGNOSE ===
-
 PROJECT_DIR = Path(r"C:\Users\thijs\garmin-project")
-
 DATA_FILE = PROJECT_DIR / "data" / "output" / "dashboard_data.xlsx"
-
 MAINTENANCE_FILE = PROJECT_DIR / "data" / "input" / "maintenance_v3_test.xlsx"
-
 SCRIPT_DIR = PROJECT_DIR / "scripts"
-
 REFRESH_SCRIPTS = [
     SCRIPT_DIR / "run_fit_pipeline_1_5.py",
     SCRIPT_DIR / "09_sync_ride_assignments.py",
     SCRIPT_DIR / "10_update_component_usage.py",
 ]
-
 DESIGN_DIR = PROJECT_DIR / "design"
-
 LANDING_DIR = DESIGN_DIR / "landing"
-
 PARTS_DIR = DESIGN_DIR / "parts"
-
 DASHBOARD_BG = DESIGN_DIR / "dashboard_bg.png"
-
 FIT_SELECTED_DIR = PROJECT_DIR / "fit_files" / "output" / "selected_data"
-
 FIT_DELETED_DIR = PROJECT_DIR / "fit_files" / "deleted"
-
 LANDING_IMAGES = [
     LANDING_DIR / "frame1.png",
     LANDING_DIR / "frame2.png",
     LANDING_DIR / "frame3.png",
     LANDING_DIR / "frame4.png",
 ]
-
 EXCLUDED_SPORTS = {"training", "ice_skating"}
-
 EXCLUDED_SUBSPORTS = {"cardio", "strength"}
-
 ROAD_CYCLING_SPORTS = {"cycling"}
-
 ROAD_CYCLING_SUBSPORTS = {
     "road",
     "road_biking",
     "road cycling",
     "road_cycling",
 }
-
 ANNUAL_GOAL_KM = 10000
-
 BAR_BLUE = "#1f77b4"
-
 DASHBOARD_START_DATE = pd.Timestamp("2013-04-23")
-
 DISTANCE_HIST_BIN_KM = 10   # breedte van de afstand-bins in km, bv 10 = 0-10, 10-20, 20-30
-
 ASCENT_HIST_BIN_M = 100     # breedte van de hoogtemeter-bins in meters, bv 100 = 0-100, 100-200
-
 CHAIN_FIRST_CHECK_GREEN_MAX_KM = 750
-
 CHAIN_FIRST_CHECK_ORANGE_MAX_KM = 1000
-
 CHAIN_RECHECK_GREEN_MAX_KM = 250
-
 CHAIN_RECHECK_ORANGE_MAX_KM = 500
-
 MONTH_LABELS_NL = {
     1: "Jan",
     2: "Feb",
@@ -147,12 +113,10 @@ MONTH_LABELS_NL = {
     11: "Nov",
     12: "Dec",
 }
-
 st.set_page_config(
     page_title="Garmin Dashboard",
     layout="wide",
 )
-
 if "refresh_success" in st.session_state:
     refresh_message = st.session_state.get("refresh_message", "")
     if st.session_state.refresh_success:
@@ -172,7 +136,6 @@ def image_to_base64(path: Path):
     if not path.exists():
         return None
     return base64.b64encode(path.read_bytes()).decode()
-
 def file_cache_key(path: Path):
     if not path.exists():
         return str(path), None, None
@@ -186,7 +149,6 @@ def load_landing_images_cached(cache_keys):
         if encoded:
             images.append(encoded)
     return images
-
 def load_landing_images():
     cache_keys = [file_cache_key(path) for path in LANDING_IMAGES]
     return load_landing_images_cached(cache_keys)
@@ -194,7 +156,6 @@ def load_landing_images():
 def load_dashboard_bg_cached(cache_key):
     path_string, _, _ = cache_key
     return image_to_base64(Path(path_string))
-
 def load_dashboard_bg():
     return load_dashboard_bg_cached(file_cache_key(DASHBOARD_BG))
 def existing_selected_fit_names():
@@ -205,7 +166,6 @@ def existing_selected_fit_names():
         path.name
         for path in FIT_SELECTED_DIR.glob("*.fit")
     }
-
 def filter_rows_to_existing_selected_fits(df, file_col="file_name"):
     # fast_delete_no_xlsx_saves_v1
     if df is None or df.empty or file_col not in df.columns:
@@ -221,7 +181,6 @@ def filter_rows_to_existing_selected_fits(df, file_col="file_name"):
         .map(lambda value: Path(value).name.strip())
     )
     return out[file_names.isin(selected_files)].copy()
-
 def filter_ride_choice_options_to_existing_fits(values):
     # fast_delete_no_xlsx_saves_v1
     selected_files = existing_selected_fit_names()
@@ -233,9 +192,7 @@ def filter_ride_choice_options_to_existing_fits(values):
         if not text:
             continue
         matches = re.findall(r"([A-Za-z0-9_.-]+\.fit)", text)
-
         # Als er geen FIT-naam in de optie staat, laten we hem staan.
-
         # Normale rit_keuzes eindigen wel met een FIT-bestandsnaam.
         if not matches:
             filtered.append(text)
@@ -276,10 +233,8 @@ def load_maintenance_data_cached(cache_key):
     except Exception:
         return pd.DataFrame()
     return component_usage
-
 def load_maintenance_data():
     return load_maintenance_data_cached(file_cache_key(MAINTENANCE_FILE))
-
 def component_asset_path(filename):
     path = PARTS_DIR / filename
     if path.exists():
@@ -288,17 +243,14 @@ def component_asset_path(filename):
     if fallback.exists():
         return fallback
     return None
-
 def is_real_fiets_filter(value):
     text = str(value or "").strip()
     return text not in {"", "Alle", "Kies fiets", "None", "nan", "NaN"}
-
 def load_raw_component_usage_for_forms():
     df = load_maintenance_input_sheet("component_usage")
     if df is None:
         return pd.DataFrame()
     return df.copy()
-
 def apply_global_maintenance_fiets_filter(df):
     # onderhoud-fiets-filter-component-fallback-v1
     selected_fiets = st.session_state.get(
@@ -423,7 +375,6 @@ def apply_global_maintenance_fiets_filter(df):
     if bool(combined_mask.any()):
         return out[combined_mask].copy()
     return out.iloc[0:0].copy()
-
 def component_summary_card_rows(items, columns=4):
     if not items:
         st.info("Geen onderdelen voor deze samenvatting.")
@@ -487,7 +438,6 @@ def component_summary_card_rows(items, columns=4):
                                 else:
                                     st.session_state[filter_key] = filter_value
                                 st.rerun()
-
 def render_component_summary_cards(component_usage):
     if component_usage is None:
         component_usage = pd.DataFrame()
@@ -628,7 +578,6 @@ def render_component_summary_cards(component_usage):
         )
     component_summary_card_rows(items, columns=4)
     return summary_mode
-
 def render_component_status_cards(component_usage):
     if component_usage is None:
         component_usage = pd.DataFrame()
@@ -678,7 +627,7 @@ def render_component_status_cards(component_usage):
             with st.container(border=True):
                 text_col, image_col = st.columns([1.2, 1])
                 with text_col:
-                    st.markdown(
+                    render_safe_html(
                         f"""
                         <div style="font-size:0.82rem;font-weight:850;color:{card['accent']};letter-spacing:0.02em;text-transform:uppercase;">
                             {status}
@@ -692,8 +641,7 @@ def render_component_status_cards(component_usage):
                         <div style="font-size:0.78rem;color:#64748b;margin-top:0.55rem;">
                             {card['caption']}
                         </div>
-                        """,
-                        unsafe_allow_html=True,
+                        """
                     )
                 with image_col:
                     if image_path is not None:
@@ -709,7 +657,6 @@ def render_component_status_cards(component_usage):
                 ):
                     st.session_state["maintenance_filter_status"] = status
                     st.rerun()
-
 def component_image_filename_for_type(soort_onderdeel):
     text = str(soort_onderdeel or "").strip().lower()
     if "cassette" in text:
@@ -725,7 +672,6 @@ def component_image_filename_for_type(soort_onderdeel):
     if "band" in text:
         return "tire.svg"
     return "fallback.svg"
-
 def component_status_badge_style(status):
     status_text = str(status or "").strip().lower()
     if status_text == "gemonteerd":
@@ -739,7 +685,6 @@ def component_status_badge_style(status):
     if status_text == "definitief uit gebruik":
         return "#e5e7eb", "#374151"
     return "#f1f5f9", "#475569"
-
 def component_text_value(row, column, fallback="-"):
     if column not in row.index:
         return fallback
@@ -750,7 +695,6 @@ def component_text_value(row, column, fallback="-"):
     if not text or text.lower() == "nan":
         return fallback
     return text
-
 def component_km_value(row, column):
     if column not in row.index:
         return "-"
@@ -758,7 +702,6 @@ def component_km_value(row, column):
     if pd.isna(value):
         return "-"
     return f"{value:,.0f} km".replace(",", ".")
-
 def component_percentage_value(row, column):
     if column not in row.index:
         return "-"
@@ -766,7 +709,6 @@ def component_percentage_value(row, column):
     if pd.isna(value):
         return "-"
     return f"{value:.2f}%".replace(".", ",")
-
 def component_group_color(value):
     text = str(value or "").strip().lower()
     palette = [
@@ -797,13 +739,11 @@ def component_group_color(value):
     if not text or text == "-":
         return "#f1f5f9", "#475569"
     return "#e5e7eb", "#374151"
-
 def render_safe_html(html):
     if hasattr(st, "html"):
         st.html(html)
     else:
         st.markdown(html, unsafe_allow_html=True)
-
 def component_html_escape(value):
     text = str(value or "")
     return (
@@ -812,7 +752,6 @@ def component_html_escape(value):
         .replace(">", "&gt;")
         .replace('"', "&quot;")
     )
-
 def component_safe_key(value):
     text = str(value or "").strip().lower()
     chars = []
@@ -823,7 +762,6 @@ def component_safe_key(value):
             chars.append("_")
     key = "".join(chars).strip("_")
     return key or "onderdeel"
-
 def component_date_value(row, column):
     if column not in row.index:
         return "-"
@@ -835,7 +773,6 @@ def component_date_value(row, column):
         text = str(value).strip()
         return text if text and text.lower() != "nan" else "-"
     return parsed.strftime("%d-%m-%Y")
-
 def component_days_since(row, column):
     if column not in row.index:
         return "-"
@@ -858,30 +795,25 @@ def component_days_since(row, column):
         return f"{str(months).replace('.', ',')} mnd"
     years = round(days / 365.25, 1)
     return f"{str(years).replace('.', ',')} jaar"
-
 def component_float_from_value(value):
     parsed = pd.to_numeric(pd.Series([value]), errors="coerce").iloc[0]
     if pd.isna(parsed):
         return None
     return float(parsed)
-
 def component_km_text_from_number(value):
     if value is None:
         return "-"
     return f"{value:,.0f} km".replace(",", ".")
-
 def normalize_component_match_value(value):
     text = str(value or "").strip()
     if not text or text.lower() == "nan":
         return ""
     return text.lower()
-
 def extract_component_id_from_label(value):
     text = str(value or "").strip()
     if text.endswith(")") and "(" in text:
         return text.rsplit("(", 1)[1].replace(")", "").strip()
     return ""
-
 def build_component_history_mask(df, component_id, label, onderdeel, title):
     if df is None or df.empty:
         return pd.Series(False, index=df.index)
@@ -902,11 +834,9 @@ def build_component_history_mask(df, component_id, label, onderdeel, title):
         for col in component_cols:
             values = df[col].fillna("").astype(str).str.strip()
             mask = mask | values.str.lower().eq(component_id_norm)
-
             # Onderdeelvelden bevatten vaak "... (ON-ABC123)".
             extracted_ids = values.apply(extract_component_id_from_label)
             mask = mask | extracted_ids.str.lower().eq(component_id_norm)
-
             # Ook expliciet zoeken naar "(component_id)" als substring.
             mask = mask | values.str.lower().str.contains(
                 "(" + component_id_norm + ")",
@@ -933,7 +863,6 @@ def build_component_history_mask(df, component_id, label, onderdeel, title):
                     continue
                 mask = mask | values_norm.eq(candidate)
     return mask
-
 def history_is_blank(value):
     if value is None:
         return True
@@ -944,7 +873,6 @@ def history_is_blank(value):
         pass
     text = str(value).strip()
     return text == "" or text.lower() in {"nan", "none", "nat", "-"}
-
 def history_first_value(row, columns):
     for col in columns:
         if col not in row.index:
@@ -953,7 +881,6 @@ def history_first_value(row, columns):
         if not history_is_blank(value):
             return value
     return ""
-
 def history_effective_date(row):
     value = history_first_value(
         row,
@@ -973,7 +900,6 @@ def history_effective_date(row):
     if pd.notna(parsed):
         return parsed.strftime("%d-%m-%Y")
     return str(value).strip()
-
 def component_current_reference_km(row):
     install_km = component_float_from_value(row.get("laatste_installatie_kmstand"))
     since_install_km = component_float_from_value(row.get("km_sinds_laatste_installatie"))
@@ -983,7 +909,6 @@ def component_current_reference_km(row):
     if demount_km is not None:
         return demount_km
     return None
-
 def component_last_cleaned_summary(row):
     component_id = component_text_value(row, "component_id", "")
     label = component_text_value(row, "weergavenaam", "")
@@ -996,7 +921,6 @@ def component_last_cleaned_summary(row):
     if install_km is None or current_reference_km is None:
         return "-"
     # Een gemonteerd onderdeel telt als schoon vanaf montage.
-
     # Alleen als er daarna een schoonmaak/wax/smeeractie is, gebruiken we die als nieuw nulpunt.
     default_since_clean = km_since_install
     if default_since_clean is None:
@@ -1056,7 +980,6 @@ def component_last_cleaned_summary(row):
         axis=1,
     )
     out["_clean_km"] = out["_km_effectief_raw"].apply(component_float_from_value)
-
     # Alleen schoonmaakacties ná laatste montage en vóór/óp huidige referentiestand tellen.
     out = out[
         out["_clean_km"].notna()
@@ -1093,7 +1016,6 @@ def component_last_cleaned_summary(row):
     if total_used is not None and km_since_clean > total_used:
         return "-"
     return component_km_text_from_number(km_since_clean)
-
 def component_render_small_card(row, compact=False):
     soort = component_text_value(row, "soort_onderdeel", "Onderdeel")
     image_path = component_asset_path(component_image_filename_for_type(soort))
@@ -1135,7 +1057,7 @@ def component_render_small_card(row, compact=False):
             if image_path is not None:
                 st.image(str(image_path), width="stretch")
         with top_cols[1]:
-            st.markdown(
+            render_safe_html(
                 f"""
                 <div style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-bottom:0.35rem;">
                     <span style="display:inline-block;padding:0.16rem 0.50rem;border-radius:999px;background:{badge_bg};color:{badge_fg};font-size:0.72rem;font-weight:850;">
@@ -1152,7 +1074,6 @@ def component_render_small_card(row, compact=False):
                     {component_html_escape(subtitle)}
                 </div>
                 """,
-                unsafe_allow_html=True,
             )
         render_safe_html(
             f"""
@@ -1176,7 +1097,7 @@ def component_render_small_card(row, compact=False):
             </div>
             """
         )
-        st.markdown("<div style='height:0.25rem;'></div>", unsafe_allow_html=True)
+        render_safe_html("<div style='height:0.25rem;'></div>")
         if st.button(
             "Bekijk geschiedenis",
             key=f"component_card_history_{card_key}",
@@ -1190,7 +1111,6 @@ def component_render_small_card(row, compact=False):
                 "title": title,
             }
             st.rerun()
-
 def component_sort_cards(card_df):
     if card_df is None or card_df.empty:
         return card_df
@@ -1212,7 +1132,6 @@ def component_sort_cards(card_df):
         ascending=True,
         kind="stable",
     ).copy()
-
 def render_grouped_component_cards(card_df, group_col, title_prefix=""):
     if card_df is None or card_df.empty:
         st.info("Geen onderdelen voor deze kaartweergave.")
@@ -1237,7 +1156,7 @@ def render_grouped_component_cards(card_df, group_col, title_prefix=""):
         if group_df.empty:
             continue
         group_bg, group_fg = component_group_color(group)
-        st.markdown(
+        render_safe_html(
             f"""
             <div style="margin-top:1.0rem;margin-bottom:0.45rem;">
                 <span style="display:inline-block;padding:0.28rem 0.70rem;border-radius:999px;background:{group_bg};color:{group_fg};font-size:0.86rem;font-weight:950;">
@@ -1247,8 +1166,7 @@ def render_grouped_component_cards(card_df, group_col, title_prefix=""):
                     {len(group_df)} onderdelen
                 </span>
             </div>
-            """,
-            unsafe_allow_html=True,
+            """
         )
         rows = list(group_df.iterrows())
         for start in range(0, len(rows), 3):
@@ -1256,7 +1174,6 @@ def render_grouped_component_cards(card_df, group_col, title_prefix=""):
             for col, (_, row) in zip(cols, rows[start:start + 3]):
                 with col:
                     component_render_small_card(row)
-
 def render_status_component_board(card_df):
     statuses = [
         "Gemonteerd",
@@ -1280,7 +1197,6 @@ def render_status_component_board(card_df):
                 continue
             for _, row in status_df.iterrows():
                 component_render_small_card(row, compact=True)
-
 def render_selected_component_history_panel():
     selection = st.session_state.get("component_history_selected")
     if not selection:
@@ -1289,7 +1205,6 @@ def render_selected_component_history_panel():
     title = str(selection.get("title", "") or "").strip()
     label = str(selection.get("label", "") or "").strip()
     onderdeel = str(selection.get("onderdeel", "") or "").strip()
-
     def esc(value):
         value = str(value or "")
         return (
@@ -1302,7 +1217,7 @@ def render_selected_component_history_panel():
         if hasattr(st, "html"):
             st.html(block)
         else:
-            st.markdown(block, unsafe_allow_html=True)
+            render_safe_html(block)
     def blank(value):
         if value is None:
             return True
@@ -1384,7 +1299,6 @@ def render_selected_component_history_panel():
         if col not in out.columns:
             out[col] = ""
     mask = pd.Series(False, index=out.index)
-
     # Strikt matchen: eerst component_id, ook als die tussen haakjes in onderdeel staat.
     if component_id:
         component_norm = component_id.lower()
@@ -1566,7 +1480,6 @@ def render_selected_component_history_panel():
             </div>
             """
         )
-
 def render_component_card_grid(filtered, group_mode=None):
     if filtered is None or filtered.empty:
         return
@@ -1612,10 +1525,8 @@ def load_chain_condition_segments_cached(cache_key):
     except Exception:
         return pd.DataFrame()
     return segments
-
 def load_chain_condition_segments():
     return load_chain_condition_segments_cached(file_cache_key(MAINTENANCE_FILE))
-
 def choice_id_from_label(value):
     text = str(value).strip()
     if not text:
@@ -1649,12 +1560,10 @@ GREEK_ROTATION_ORDER = [
     "psi",
     "omega",
 ]
-
 GREEK_ROTATION_SORT = {
     value: index
     for index, value in enumerate(GREEK_ROTATION_ORDER, start=1)
 }
-
 def rotatiegroep_sort_key(value):
     text = str(value).strip()
     if not text or text.lower() == "nan":
@@ -1768,7 +1677,6 @@ def load_maintenance_form_options_cached(cache_key):
                 .str.strip()
                 .tolist()
             )
-
             def values_for_category(category):
                 values = (
                     valid_values.loc[
@@ -1887,7 +1795,6 @@ def load_maintenance_form_options_cached(cache_key):
         except Exception:
             pass
     # Robuuste fallback: bouw fiets-keuzes direct uit bikes.
-
     # Dit voorkomt afhankelijkheid van gecachete Excel-formules in fiets_keuzes.
     try:
         bikes = pd.read_excel(
@@ -1934,9 +1841,7 @@ def load_maintenance_form_options_cached(cache_key):
     except Exception:
         pass
     # Voorkeursbron voor onderdelen en kettingen:
-
     # component_usage bevat de genormaliseerde weergavenaam uit 10_update_component_usage.py.
-
     # Daardoor tonen dropdowns dezelfde nette namen als de onderhoudstabellen.
     try:
         component_usage = pd.read_excel(
@@ -1961,7 +1866,6 @@ def load_maintenance_form_options_cached(cache_key):
         valid_usage = component_usage[
             component_usage["component_id"].ne("")
         ].copy()
-
         def component_usage_choice_label(row):
             component_id = str(row.get("component_id", "")).strip()
             weergavenaam = str(row.get("weergavenaam", "")).strip()
@@ -2013,9 +1917,7 @@ def load_maintenance_form_options_cached(cache_key):
     except Exception:
         pass
     # Fallback-bron voor onderdelen en kettingen:
-
     # direct uit components, niet uit onderdeel_keuzes-formules.
-
     # Alleen id is verplicht; naam kan leeg zijn als Excel-formulecache ontbreekt.
     try:
         components = pd.read_excel(
@@ -2145,7 +2047,6 @@ def load_maintenance_form_options_cached(cache_key):
     if not options["kettingen"]:
         options["kettingen"] = options["onderdelen"]
     return options
-
 def load_maintenance_form_options():
     return load_maintenance_form_options_cached(file_cache_key(MAINTENANCE_FILE))
 @st.cache_data
@@ -2161,13 +2062,11 @@ def load_maintenance_input_sheet_cached(cache_key, sheet_name):
         )
     except Exception:
         return pd.DataFrame()
-
 def load_maintenance_input_sheet(sheet_name):
     return load_maintenance_input_sheet_cached(
         file_cache_key(MAINTENANCE_FILE),
         sheet_name,
     )
-
 def prepare_recent_input_rows(df, input_columns, max_rows=10):
     if df is None or df.empty:
         return pd.DataFrame()
@@ -2193,7 +2092,6 @@ def prepare_recent_input_rows(df, input_columns, max_rows=10):
         .head(max_rows)
         .reset_index(drop=True)
     )
-
 def excel_cell_has_real_value(cell):
     value = cell.value
     if value is None:
@@ -2205,7 +2103,6 @@ def excel_cell_has_real_value(cell):
         if stripped.startswith("="):
             return False
     return True
-
 def find_first_empty_maintenance_log_row(ws):
     input_columns = {
         "actie",
@@ -2235,7 +2132,6 @@ def find_first_empty_maintenance_log_row(ws):
         if not row_has_input:
             return row_idx
     return ws.max_row + 1
-
 def generate_maintenance_action_id(existing_ids):
     alphabet = string.ascii_uppercase + string.digits
     while True:
@@ -2243,7 +2139,6 @@ def generate_maintenance_action_id(existing_ids):
         action_id = f"OH-{suffix}"
         if action_id not in existing_ids:
             return action_id
-
 def append_maintenance_log_row(
     actie,
     fiets,
@@ -2298,7 +2193,6 @@ def append_maintenance_log_row(
     finally:
         wb.close()
     return actie_id
-
 def maintenance_action_choices():
     df = load_maintenance_input_sheet("onderhoud_logboek")
     df = apply_global_maintenance_fiets_filter(df)
@@ -2362,7 +2256,6 @@ def maintenance_action_choices():
         )
         choices.append(f"{label} ({actie_id})")
     return choices
-
 def maintenance_action_choice_by_id(actie_id):
     actie_id = str(actie_id).strip()
     if not actie_id:
@@ -2371,7 +2264,6 @@ def maintenance_action_choice_by_id(actie_id):
         if choice_id_from_label(choice) == actie_id:
             return choice
     return ""
-
 def get_maintenance_action_row_for_edit(action_choice):
     actie_id = choice_id_from_label(action_choice)
     if not actie_id:
@@ -2422,7 +2314,6 @@ def get_maintenance_action_row_for_edit(action_choice):
     finally:
         wb.close()
     return None
-
 def update_maintenance_action_row(
     actie_id,
     actie,
@@ -2478,7 +2369,6 @@ def update_maintenance_action_row(
     finally:
         wb.close()
     return target_row
-
 def clear_maintenance_action_row_by_id(actie_id):
     actie_id = str(actie_id).strip()
     if not actie_id:
@@ -2524,7 +2414,6 @@ def clear_maintenance_action_row_by_id(actie_id):
     finally:
         wb.close()
     return target_row, summary
-
 def find_first_empty_chain_wear_row(ws):
     input_columns = {
         "fiets",
@@ -2555,7 +2444,6 @@ def find_first_empty_chain_wear_row(ws):
         if not row_has_input:
             return row_idx
     return ws.max_row + 1
-
 def generate_chain_wear_measurement_id(existing_ids):
     alphabet = string.ascii_uppercase + string.digits
     while True:
@@ -2563,7 +2451,6 @@ def generate_chain_wear_measurement_id(existing_ids):
         measurement_id = f"KS-{suffix}"
         if measurement_id not in existing_ids:
             return measurement_id
-
 def append_chain_wear_measurement_row(
     fiets,
     ketting,
@@ -2620,7 +2507,6 @@ def append_chain_wear_measurement_row(
     finally:
         wb.close()
     return meting_id
-
 def format_chain_wear_label(value):
     text = str(value).strip()
     if text in {"0", "0.0", "0.00"}:
@@ -2630,7 +2516,6 @@ def format_chain_wear_label(value):
     if text in {"0.75", "0.750"}:
         return "0,75% rek"
     return text
-
 def chain_wear_measurement_choices():
     df = load_maintenance_input_sheet("ketting_slijtage_metingen")
     df = apply_global_maintenance_fiets_filter(df)
@@ -2697,7 +2582,6 @@ def chain_wear_measurement_choices():
         )
         choices.append(f"{label} ({meting_id})")
     return choices
-
 def chain_wear_measurement_choice_by_id(meting_id):
     meting_id = str(meting_id).strip()
     if not meting_id:
@@ -2706,7 +2590,6 @@ def chain_wear_measurement_choice_by_id(meting_id):
         if choice_id_from_label(choice) == meting_id:
             return choice
     return ""
-
 def get_chain_wear_measurement_row_for_edit(measurement_choice):
     meting_id = choice_id_from_label(measurement_choice)
     if not meting_id:
@@ -2758,7 +2641,6 @@ def get_chain_wear_measurement_row_for_edit(measurement_choice):
     finally:
         wb.close()
     return None
-
 def update_chain_wear_measurement_row(
     meting_id,
     fiets,
@@ -2816,7 +2698,6 @@ def update_chain_wear_measurement_row(
     finally:
         wb.close()
     return target_row
-
 def clear_chain_wear_measurement_row_by_id(meting_id):
     meting_id = str(meting_id).strip()
     if not meting_id:
@@ -2863,7 +2744,6 @@ def clear_chain_wear_measurement_row_by_id(meting_id):
     finally:
         wb.close()
     return target_row, summary
-
 def find_first_empty_component_row(ws):
     input_columns = {
         "fiets",
@@ -2898,7 +2778,6 @@ def find_first_empty_component_row(ws):
         if not row_has_input:
             return row_idx
     return ws.max_row + 1
-
 def generate_unique_component_id(ws, header_to_col):
     import random
     import string
@@ -2922,7 +2801,6 @@ def generate_unique_component_id(ws, header_to_col):
         if candidate not in existing_ids:
             return candidate
     raise RuntimeError("Kon geen unieke component-id genereren.")
-
 def append_component_row(
     fiets,
     soort_onderdeel,
@@ -2976,7 +2854,6 @@ def append_component_row(
     finally:
         wb.close()
     return row_idx
-
 def component_choice_by_id(component_id):
     component_id = str(component_id).strip()
     if not component_id:
@@ -2986,7 +2863,6 @@ def component_choice_by_id(component_id):
         if choice_id_from_label(choice) == component_id:
             return choice
     return ""
-
 def get_component_row_for_edit(component_choice):
     component_id = choice_id_from_label(component_choice)
     if not component_id:
@@ -3042,7 +2918,6 @@ def get_component_row_for_edit(component_choice):
     finally:
         wb.close()
     return None
-
 def update_component_row(
     component_id,
     fiets,
@@ -3101,7 +2976,6 @@ def update_component_row(
                 continue
             ws.cell(row=target_row, column=col_idx).value = value
         # Naam, merk en aantal_versnellingen kunnen formules zijn.
-
         # Script 07 zet die daarna opnieuw goed.
         for formula_column in ["naam", "controle"]:
             col_idx = header_to_col.get(formula_column)
@@ -3111,7 +2985,6 @@ def update_component_row(
     finally:
         wb.close()
     return target_row
-
 def component_reference_summary(component_id):
     component_id = str(component_id).strip()
     if not component_id:
@@ -3194,7 +3067,6 @@ def component_reference_summary(component_id):
         "total_count": total_count,
         "summary": summary,
     }
-
 def clear_component_row_by_id(component_id):
     component_id = str(component_id).strip()
     if not component_id:
@@ -3253,7 +3125,6 @@ def clear_component_row_by_id(component_id):
     finally:
         wb.close()
     return target_row, summary
-
 def find_last_input_row(ws, input_columns):
     header_to_col = {
         cell.value: cell.column
@@ -3273,18 +3144,15 @@ def find_last_input_row(ws, input_columns):
         if row_has_input:
             return row_idx
     return None
-
 def clear_workbook_row(ws, row_idx):
     for col_idx in range(1, ws.max_column + 1):
         ws.cell(row=row_idx, column=col_idx).value = None
-
 def get_row_summary(ws, row_idx, preferred_columns):
     header_to_col = {
         cell.value: cell.column
         for cell in ws[1]
         if cell.value
     }
-
     def summary_value(value):
         if value is None:
             return ""
@@ -3294,9 +3162,7 @@ def get_row_summary(ws, row_idx, preferred_columns):
         if text.lower() == "nan":
             return ""
         # Formules niet tonen in de preview.
-
         # Anders krijg je bij components.naam / merk / aantal_versnellingen
-
         # enorme Excel-formules te zien.
         if text.startswith("="):
             return ""
@@ -3313,7 +3179,6 @@ def get_row_summary(ws, row_idx, preferred_columns):
             continue
         summary_parts.append(f"{column_name}: {value}")
     return " | ".join(summary_parts)
-
 def get_last_input_row_preview(sheet_name, input_columns, preferred_columns):
     wb = load_workbook(MAINTENANCE_FILE)
     try:
@@ -3332,7 +3197,6 @@ def get_last_input_row_preview(sheet_name, input_columns, preferred_columns):
         return row_idx, summary
     finally:
         wb.close()
-
 def preview_last_maintenance_log_row():
     return get_last_input_row_preview(
         sheet_name="onderhoud_logboek",
@@ -3358,7 +3222,6 @@ def preview_last_maintenance_log_row():
             "notities",
         ],
     )
-
 def preview_last_chain_wear_measurement_row():
     return get_last_input_row_preview(
         sheet_name="ketting_slijtage_metingen",
@@ -3386,7 +3249,6 @@ def preview_last_chain_wear_measurement_row():
             "notities",
         ],
     )
-
 def preview_last_component_row():
     return get_last_input_row_preview(
         sheet_name="components",
@@ -3423,7 +3285,6 @@ def preview_last_component_row():
             "notities",
         ],
     )
-
 def clear_last_maintenance_log_row():
     wb = load_workbook(MAINTENANCE_FILE)
     try:
@@ -3463,7 +3324,6 @@ def clear_last_maintenance_log_row():
     finally:
         wb.close()
     return row_idx, summary
-
 def clear_last_chain_wear_measurement_row():
     wb = load_workbook(MAINTENANCE_FILE)
     try:
@@ -3505,7 +3365,6 @@ def clear_last_chain_wear_measurement_row():
     finally:
         wb.close()
     return row_idx, summary
-
 def clear_last_component_row():
     wb = load_workbook(MAINTENANCE_FILE)
     try:
@@ -3556,7 +3415,6 @@ def clear_last_component_row():
     finally:
         wb.close()
     return row_idx, summary
-
 def run_maintenance_usage_update():
     script_path = SCRIPT_DIR / "10_update_component_usage.py"
     if not script_path.exists():
@@ -3579,7 +3437,6 @@ def run_maintenance_usage_update():
         )
     st.cache_data.clear()
     return "\n".join(log_parts)
-
 def run_maintenance_workbook_full_update():
     script_paths = [
         SCRIPT_DIR / "07_create_maintenance_workbook_v3E.py",
@@ -3607,7 +3464,6 @@ def run_maintenance_workbook_full_update():
             )
     st.cache_data.clear()
     return "\n".join(log_parts)
-
 def component_status_summary_for_form(component_choice):
     component_id = choice_id_from_label(component_choice)
     if not component_id:
@@ -3627,7 +3483,6 @@ def component_status_summary_for_form(component_choice):
     if component_rows.empty:
         return None
     row = component_rows.iloc[0]
-
     def format_km(value):
         value = pd.to_numeric(
             pd.Series([value]),
@@ -3664,7 +3519,6 @@ def component_status_summary_for_form(component_choice):
         check_text, _ = chain_check_text_and_color(row)
         summary_parts.append(check_text)
     return " · ".join(summary_parts)
-
 def reset_component_entry_form_state():
     keys = [
         "component_form_fiets",
@@ -3683,7 +3537,6 @@ def reset_component_entry_form_state():
     ]
     for key in keys:
         st.session_state.pop(key, None)
-
 def reset_maintenance_entry_form_state():
     keys = [
         "maintenance_form_actie",
@@ -3697,7 +3550,6 @@ def reset_maintenance_entry_form_state():
     ]
     for key in keys:
         st.session_state.pop(key, None)
-
 def reset_chain_wear_entry_form_state():
     keys = [
         "chain_wear_form_fiets",
@@ -3712,7 +3564,6 @@ def reset_chain_wear_entry_form_state():
     ]
     for key in keys:
         st.session_state.pop(key, None)
-
 def render_component_management_table(show_toggle=True):
     if show_toggle:
         show_table = st.toggle(
@@ -4056,7 +3907,6 @@ def render_component_management_table(show_toggle=True):
                 ):
                     st.session_state.component_delete_selected_id = ""
                     st.rerun()
-
 def render_component_edit_form(show_toggle=True):
     options = load_maintenance_form_options()
     if show_toggle:
@@ -4380,7 +4230,6 @@ def render_component_edit_form(show_toggle=True):
                 )
             except Exception as e:
                 st.error(f"Onderdeel bijwerken is mislukt: {e}")
-
 def render_component_entry_form(show_toggle=True):
     options = load_maintenance_form_options()
     if show_toggle:
@@ -4606,13 +4455,11 @@ def render_component_entry_form(show_toggle=True):
                 )
             except Exception as e:
                 st.error(f"Onderdeel opslaan is mislukt: {e}")
-
 def clean_component_text(value):
     text = str(value).strip()
     if not text or text.lower() == "nan":
         return ""
     return text
-
 def normalize_range_text(value):
     text = clean_component_text(value)
     if not text:
@@ -4621,7 +4468,6 @@ def normalize_range_text(value):
     text = text.replace(" - ", "-")
     text = text.replace("-", "/")
     return text
-
 def split_rotation_group_and_brand(rotatiegroep, merk=""):
     group_text = clean_component_text(rotatiegroep)
     merk_text = clean_component_text(merk)
@@ -4635,7 +4481,6 @@ def split_rotation_group_and_brand(rotatiegroep, merk=""):
     if group_name:
         group_name = group_name[:1].upper() + group_name[1:].lower()
     return group_name, merk_text
-
 def clean_component_number(value):
     text = clean_component_text(value)
     if not text:
@@ -4647,7 +4492,6 @@ def clean_component_number(value):
     if number.is_integer():
         return str(int(number))
     return str(number)
-
 def component_display_label_map():
     component_usage = load_maintenance_data()
     if component_usage is None or component_usage.empty:
@@ -4751,7 +4595,6 @@ def component_display_label_map():
                 label = " ".join(part for part in label_parts if part)
         labels[component_id] = f"{label} ({component_id})"
     return labels
-
 def normalize_component_reference_label(value):
     component_id = choice_id_from_label(value)
     if not component_id:
@@ -4760,7 +4603,6 @@ def normalize_component_reference_label(value):
         component_id,
         clean_component_text(value),
     )
-
 def enrich_management_table_with_component_filters(table_df, component_column):
     out = table_df.copy()
     if component_column not in out.columns:
@@ -4771,7 +4613,6 @@ def enrich_management_table_with_component_filters(table_df, component_column):
         .astype(str)
         .str.strip()
     )
-
     # Fast path: haal component-id direct uit tekst zoals "... (ON-ABC123)".
     out["_filter_component_id"] = (
         component_refs
@@ -4780,9 +4621,7 @@ def enrich_management_table_with_component_filters(table_df, component_column):
         .astype(str)
         .str.strip()
     )
-
     # Alleen als er geen ON-id in het label staat, val terug op choice_id_from_label.
-
     # Belangrijk: per unieke labelwaarde, niet per rij.
     missing_mask = out["_filter_component_id"].eq("")
     if bool(missing_mask.any()):
@@ -4884,7 +4723,6 @@ def enrich_management_table_with_component_filters(table_df, component_column):
         component_refs,
     )
     return out
-
 def filter_options_from_series(series, sort_key=None):
     values = (
         series
@@ -4903,7 +4741,6 @@ def filter_options_from_series(series, sort_key=None):
     else:
         values = sorted(values, key=sort_key)
     return ["Alle"] + values
-
 def active_management_filter_text(
     selected_rotatiegroep,
     selected_soort,
@@ -4922,7 +4759,6 @@ def active_management_filter_text(
     if not active_parts:
         return "Actieve filters: geen"
     return "Actieve filters: " + " · ".join(active_parts)
-
 def active_management_filter_text(
     selected_rotatiegroep,
     selected_soort,
@@ -4941,7 +4777,6 @@ def active_management_filter_text(
     if not active_parts:
         return "Actieve filters: geen"
     return "Actieve filters: " + " · ".join(active_parts)
-
 def render_active_management_filter_box(
     selected_rotatiegroep,
     selected_soort,
@@ -4954,7 +4789,7 @@ def render_active_management_filter_box(
         selected_status=selected_status,
         selected_fiets=selected_fiets,
     )
-    st.markdown(
+    render_safe_html(
         f"""
         <div style="
             margin: 0.35rem 0 0.75rem 0;
@@ -4969,10 +4804,8 @@ def render_active_management_filter_box(
         ">
             {filter_text}
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
-
 def clear_management_form_and_selection_state():
     keys = [
         "show_component_entry_form",
@@ -4993,12 +4826,10 @@ def clear_management_form_and_selection_state():
     ]
     for key in keys:
         st.session_state.pop(key, None)
-
 def apply_management_filter_controls(table_df, key_prefix):
     if table_df is None or table_df.empty:
         return table_df
     out = table_df.copy()
-
     def select_first_existing_column(df, candidates):
         for col in candidates:
             if col in df.columns:
@@ -5047,7 +4878,6 @@ def apply_management_filter_controls(table_df, key_prefix):
         out,
         ["soort_onderdeel", "_filter_soort_onderdeel", "type", "onderdeelsoort"],
     )
-
     # Voor onderhoudsacties is dit actietype; voor andere tabellen kan dit status zijn.
     if "actie" in out.columns:
         out["_filter_actietype"] = out["actie"].apply(
@@ -5140,10 +4970,8 @@ def apply_management_filter_controls(table_df, key_prefix):
     else:
         st.caption("Actieve filters: geen")
     return out
-
 def maintenance_action_style(actie):
     text = str(actie or "").strip().lower()
-
     # Eerst demontage, want "demonteren" bevat ook "monteren".
     if any(word in text for word in ["demonteren", "demontage", "gedemonteerd"]):
         return {
@@ -5208,7 +5036,6 @@ def maintenance_action_style(actie):
         "border": "#cbd5e1",
         "icon": "📋",
     }
-
 def maintenance_history_text(row, column, fallback="-"):
     if column not in row.index:
         return fallback
@@ -5219,7 +5046,6 @@ def maintenance_history_text(row, column, fallback="-"):
     if not text or text.lower() == "nan":
         return fallback
     return text
-
 def maintenance_history_date_text(value):
     if pd.isna(value):
         return "-"
@@ -5228,7 +5054,6 @@ def maintenance_history_date_text(value):
         return parsed.strftime("%d-%m-%Y")
     text = str(value).strip()
     return text if text else "-"
-
 def render_visual_maintenance_history(max_rows=12):
     df = load_maintenance_input_sheet("onderhoud_logboek")
     df = apply_global_maintenance_fiets_filter(df)
@@ -5302,7 +5127,7 @@ def render_visual_maintenance_history(max_rows=12):
     for col, (label, value) in zip(top_cols, metric_values):
         with col:
             with st.container(border=True):
-                st.markdown(
+                render_safe_html(
                     f"""
                     <div style="font-size:0.75rem;color:#64748b;font-weight:800;text-transform:uppercase;letter-spacing:0.02em;">
                         {label}
@@ -5310,8 +5135,7 @@ def render_visual_maintenance_history(max_rows=12):
                     <div style="font-size:1.35rem;color:#111827;font-weight:950;margin-top:0.15rem;">
                         {value}
                     </div>
-                    """,
-                    unsafe_allow_html=True,
+                    """
                 )
     view_mode = st.radio(
         "Historieweergave",
@@ -5332,7 +5156,6 @@ def render_visual_maintenance_history(max_rows=12):
             ]
         ].copy()
         table_df["datum"] = table_df["datum"].apply(maintenance_history_date_text)
-
         def style_history_row(row):
             style = maintenance_action_style(row.get("actie", ""))
             return [
@@ -5370,7 +5193,7 @@ def render_visual_maintenance_history(max_rows=12):
                 {notities}
             </div>
             """
-        st.markdown(
+        render_safe_html(
             f"""
             <div style="
                 border:1px solid {style['border']};
@@ -5404,10 +5227,8 @@ def render_visual_maintenance_history(max_rows=12):
                 </div>
                 {note_html}
             </div>
-            """,
-            unsafe_allow_html=True,
+            """
         )
-
 def maintenance_perf_start():
     import time
     now = time.perf_counter()
@@ -5416,7 +5237,6 @@ def maintenance_perf_start():
         "last": now,
         "rows": [],
     }
-
 def maintenance_perf_mark(perf, label):
     import time
     if perf is None:
@@ -5432,7 +5252,6 @@ def maintenance_perf_mark(perf, label):
         }
     )
     perf["last"] = now
-
 def render_maintenance_perf_log(perf):
     if not perf or not perf.get("rows"):
         return
@@ -5457,7 +5276,6 @@ def render_maintenance_perf_log(perf):
     ):
         st.code("\n".join(lines), language="text")
     print("\\n".join(lines))
-
 def render_maintenance_management_table(show_toggle=True):
     if show_toggle:
         show_table = st.toggle(
@@ -5538,9 +5356,7 @@ def render_maintenance_management_table(show_toggle=True):
         component_column="onderdeel",
     )
     maintenance_perf_mark(perf, "component/filtervelden verrijken")
-
     # onderhoud-fiets-visueel-uit-onderdeel-v1
-
     # Toon in de onderhoudstabel een afgeleide fiets als onderhoud_logboek.fiets leeg is.
     if "_filter_fiets" not in table_df.columns:
         table_df["_filter_fiets"] = ""
@@ -5563,9 +5379,7 @@ def render_maintenance_management_table(show_toggle=True):
         .astype(str)
         .str.strip()
     )
-
     # Voor de knopstatus bovenaan: lees de selectie uit de compacte tabel-state.
-
     # We passen hier alleen de bestaande filter-state toe, zonder filter-UI te renderen.
     selection_df = table_df.copy()
     selected_rotatiegroep = st.session_state.get("maintenance_filter_rotatiegroep", "Alle")
@@ -5634,14 +5448,13 @@ def render_maintenance_management_table(show_toggle=True):
     # Filters boven de werkbalk als vaste kaart.
     filter_source_count = len(table_df)
     with st.container(border=True):
-        st.markdown(
+        render_safe_html(
             """
             <div class="maintenance-filter-title">
                 <span>⌕</span>
                 <span>Filters</span>
             </div>
-            """,
-            unsafe_allow_html=True,
+            """
         )
         table_df = apply_management_filter_controls(
             table_df,
@@ -5771,7 +5584,6 @@ def render_maintenance_management_table(show_toggle=True):
                             st.session_state["maintenance_actions_view_mode"] = "Compacte tabel"
                             st.rerun()
     maintenance_perf_mark(perf, "werkbalk renderen")
-
     # Kettingwissel-formulier hoort onder de werkbalk, niet in de filters.
     if st.session_state.get("show_chain_swap_form", False):
         render_chain_swap_form(show_toggle=False)
@@ -6009,17 +5821,11 @@ def render_maintenance_management_table(show_toggle=True):
             + str(value or "").strip()
         )
     )
-
     # onderhoud-compact-table-moment-columns-v1
-
     # Toon onderhoudsmomenten expliciet:
-
     # - Methode: Datum / Km-stand / Voor rit / Na rit
-
     # - Datum: berekende datum indien beschikbaar, anders handmatige datum
-
     # - Km-stand: berekende kmstand indien beschikbaar, anders handmatige kmstand
-
     # - FIT file: berekende_rit indien beschikbaar, anders de FIT-naam uit de oude rittekst
     compact_df["_methode_visueel"] = (
         compact_df["moment_type"]
@@ -6028,7 +5834,6 @@ def render_maintenance_management_table(show_toggle=True):
         .str.strip()
     )
     compact_df["_datum_visueel"] = compact_df.apply(history_effective_date, axis=1)
-
     def maintenance_compact_km_text(row):
         for col in ["berekende_kmstand", "kmstand"]:
             value = pd.to_numeric(
@@ -6075,7 +5880,6 @@ def render_maintenance_management_table(show_toggle=True):
         col for col in display_cols
         if col in compact_df.columns
     ]
-
     def style_compact_maintenance_row(row):
         actie_text = str(row.get("_actie_visueel", "") or "").lower()
         if "demontage" in actie_text or "demonteren" in actie_text:
@@ -6167,7 +5971,6 @@ def render_maintenance_management_table(show_toggle=True):
         "Selecteer een rij in de compacte tabel. Daarna kun je bovenaan Bewerk of Wis gebruiken."
     )
     render_maintenance_perf_log(perf)
-
 def render_maintenance_edit_form(show_toggle=True):
     options = load_maintenance_form_options()
     if show_toggle:
@@ -6354,7 +6157,7 @@ def render_maintenance_edit_form(show_toggle=True):
                 st.empty()
         component_summary = component_status_summary_for_form(onderdeel)
         if component_summary is not None:
-            st.markdown(
+            render_safe_html(
                 f"""
                 <div style="
                     margin: 0.35rem 0 0.75rem 0;
@@ -6369,8 +6172,7 @@ def render_maintenance_edit_form(show_toggle=True):
                 ">
                     {component_summary}
                 </div>
-                """,
-                unsafe_allow_html=True,
+                """
             )
         notities = st.text_area(
             "Notities",
@@ -6435,7 +6237,6 @@ def render_maintenance_edit_form(show_toggle=True):
                 )
             except Exception as e:
                 st.error(f"Onderhoudsactie bijwerken is mislukt: {e}")
-
 def render_maintenance_entry_form(show_toggle=True):
     options = load_maintenance_form_options()
     if show_toggle:
@@ -6538,7 +6339,7 @@ def render_maintenance_entry_form(show_toggle=True):
                 st.empty()
         component_summary = component_status_summary_for_form(onderdeel)
         if component_summary is not None:
-            st.markdown(
+            render_safe_html(
                 f"""
                 <div style="
                     margin: 0.35rem 0 0.75rem 0;
@@ -6553,8 +6354,7 @@ def render_maintenance_entry_form(show_toggle=True):
                 ">
                     {component_summary}
                 </div>
-                """,
-                unsafe_allow_html=True,
+                """
             )
         notities = st.text_area(
             "Notities",
@@ -6617,7 +6417,6 @@ def render_maintenance_entry_form(show_toggle=True):
                 )
             except Exception as e:
                 st.error(f"Onderhoudsactie opslaan is mislukt: {e}")
-
 def chain_status_summary_for_form(ketting_choice):
     component_id = choice_id_from_label(ketting_choice)
     if not component_id:
@@ -6637,7 +6436,6 @@ def chain_status_summary_for_form(ketting_choice):
     if chain_rows.empty:
         return None
     row = chain_rows.iloc[0]
-
     def format_km(value):
         value = pd.to_numeric(
             pd.Series([value]),
@@ -6668,7 +6466,6 @@ def chain_status_summary_for_form(ketting_choice):
         "laatste_rek": laatste_rek,
         "check_text": check_text,
     }
-
 def render_chain_wear_management_table(show_toggle=True):
     if show_toggle:
         show_table = st.toggle(
@@ -7024,7 +6821,6 @@ def render_chain_wear_management_table(show_toggle=True):
                 ):
                     st.session_state.chain_wear_delete_selected_id = ""
                     st.rerun()
-
 def render_chain_wear_edit_form(show_toggle=True):
     options = load_maintenance_form_options()
     if show_toggle:
@@ -7300,10 +7096,8 @@ def render_chain_wear_edit_form(show_toggle=True):
                 )
             except Exception as e:
                 st.error(f"Kettingmeting bijwerken is mislukt: {e}")
-
 def render_chain_wear_entry_form(show_toggle=True):
     options = load_maintenance_form_options()
-
     def format_wear_option(value):
         if value == "0.00":
             return "< 0,50% rek"
@@ -7428,7 +7222,7 @@ def render_chain_wear_entry_form(show_toggle=True):
                     chain_summary["check_text"],
                 ]
             )
-            st.markdown(
+            render_safe_html(
                 f"""
                 <div style="
                     margin: 0.35rem 0 0.75rem 0;
@@ -7443,8 +7237,7 @@ def render_chain_wear_entry_form(show_toggle=True):
                 ">
                     {summary_text}
                 </div>
-                """,
-                unsafe_allow_html=True,
+                """
             )
         notities = st.text_area(
             "Notities",
@@ -7511,12 +7304,10 @@ def render_chain_wear_entry_form(show_toggle=True):
                 )
             except Exception as e:
                 st.error(f"Kettingmeting opslaan is mislukt: {e}")
-
 def clean_swap_text(value):
     if value is None or pd.isna(value):
         return ""
     return str(value).strip()
-
 def component_choice_label_from_usage_row(row):
     component_id = clean_swap_text(row.get("component_id"))
     weergavenaam = clean_swap_text(row.get("weergavenaam"))
@@ -7524,7 +7315,6 @@ def component_choice_label_from_usage_row(row):
         return ""
     label = weergavenaam or clean_swap_text(row.get("onderdeel")) or "Onderdeel"
     return f"{label} ({component_id})"
-
 def prepare_chain_swap_components():
     component_usage = load_maintenance_data()
     if component_usage is None or component_usage.empty:
@@ -7558,7 +7348,6 @@ def prepare_chain_swap_components():
         usage["fiets_component"],
     )
     return usage
-
 def chain_swap_options_by_filter(
     usage,
     soort_onderdeel,
@@ -7591,7 +7380,6 @@ def chain_swap_options_by_filter(
         .loc[lambda values: values.ne("")]
         .tolist()
     )
-
 def chain_swap_row_by_choice(usage, choice):
     component_id = choice_id_from_label(choice)
     if not component_id:
@@ -7600,7 +7388,6 @@ def chain_swap_row_by_choice(usage, choice):
     if match.empty:
         return None
     return match.iloc[0].to_dict()
-
 def first_empty_maintenance_log_row(ws, header_to_col):
     input_columns = [
         "actie",
@@ -7625,7 +7412,6 @@ def first_empty_maintenance_log_row(ws, header_to_col):
         if not has_value:
             return row_idx
     return ws.max_row + 1
-
 def append_chain_swap_maintenance_actions(
     actions,
     fiets,
@@ -7703,7 +7489,6 @@ def append_chain_swap_maintenance_actions(
     wb.save(MAINTENANCE_FILE)
     wb.close()
     return written_rows
-
 def reset_chain_swap_form_state():
     keys = [
         "chain_swap_fiets",
@@ -7721,10 +7506,8 @@ def reset_chain_swap_form_state():
     ]
     for key in keys:
         st.session_state.pop(key, None)
-
 def chain_swap_ride_options():
     # Primair: altijd de actuele ritten uit dashboard_data.xlsx gebruiken.
-
     # Fallback: maintenance_v3_test.xlsx -> rit_keuzes.
     try:
         rides = pd.read_excel(
@@ -7771,7 +7554,6 @@ def chain_swap_ride_options():
             "start_time",
             ascending=False,
         ).reset_index(drop=True)
-
         def format_chain_swap_ride(row):
             start = row.get("start_time")
             file_name = str(row.get("file_name", "") or "").strip()
@@ -7821,7 +7603,6 @@ def chain_swap_ride_options():
         .loc[lambda values: values.ne("")]
         .tolist()
     )
-
 def render_chain_swap_form(show_toggle=True):
     if st.session_state.pop("reset_chain_swap_form_after_rerun", False):
         reset_chain_swap_form_state()
@@ -8148,7 +7929,6 @@ def render_chain_swap_form(show_toggle=True):
                     )
                 except Exception as e:
                     st.error(f"Kettingwissel opslaan is mislukt: {e}")
-
 def render_recent_maintenance_input():
     if st.session_state.pop("close_recent_maintenance_input_after_rerun", False):
         st.session_state.open_recent_maintenance_input_after_rerun = False
@@ -8482,7 +8262,6 @@ def render_recent_maintenance_input():
                         ),
                     },
                 )
-
 def render_delete_last_maintenance_input():
     show_delete_panel = st.toggle(
         "Laatste invoer verwijderen",
@@ -8631,18 +8410,15 @@ def render_delete_last_maintenance_input():
                     )
                 except Exception as e:
                     st.error(f"Onderdeel verwijderen is mislukt: {e}")
-
 def normalize_text(value):
     if pd.isna(value):
         return ""
     return str(value).strip().lower()
-
 def format_number_nl(value):
     try:
         return f"{float(value):,.0f}".replace(",", ".")
     except (TypeError, ValueError):
         return "0"
-
 def format_signed_number_nl(value):
     try:
         value = float(value)
@@ -8661,7 +8437,6 @@ def format_signed_number_nl(value):
         row.get("km_sinds_laatste_slijtagemeting"),
         errors="coerce",
     )
-
 def chain_check_text_and_color(row):
     status = str(row.get("status_berekend", "")).strip()
     latest_wear = pd.to_numeric(
@@ -8685,13 +8460,9 @@ def chain_check_text_and_color(row):
         row.get("km_sinds_laatste_slijtagemeting"),
         errors="coerce",
     )
-
     # Nog nooit gemeten:
-
     # - tot 750 km: nog geen actie
-
     # - 750-1000 km: eerste check gewenst
-
     # - vanaf 1000 km: eerste check dringend
     if pd.isna(km_since_check):
         if pd.isna(total_km):
@@ -8706,11 +8477,8 @@ def chain_check_text_and_color(row):
         km_since_urgent_threshold = total_km - CHAIN_FIRST_CHECK_ORANGE_MAX_KM
         return f"🚨 eerste check dringend · {km_since_urgent_threshold:.0f} km", text_color
     # Al minstens één keer gemeten:
-
     # - tot 250 km: nog geen actie
-
     # - 250-500 km: check gewenst
-
     # - vanaf 500 km: check dringend
     km_since_check = float(km_since_check)
     if km_since_check < CHAIN_RECHECK_GREEN_MAX_KM:
@@ -8721,7 +8489,6 @@ def chain_check_text_and_color(row):
         return f"⚠ check gewenst · {km_since_check_due:.0f} km", text_color
     km_since_urgent_threshold = km_since_check - CHAIN_RECHECK_ORANGE_MAX_KM
     return f"🚨 check dringend · {km_since_urgent_threshold:.0f} km", text_color
-
 def build_maintenance_action_rows(component_usage):
     if component_usage is None or component_usage.empty:
         return pd.DataFrame()
@@ -8748,7 +8515,6 @@ def build_maintenance_action_rows(component_usage):
     ]:
         df[col] = pd.to_numeric(df[col], errors="coerce")
     action_rows = []
-
     def format_km(value):
         if pd.isna(value):
             return "—"
@@ -8864,7 +8630,6 @@ def build_maintenance_action_rows(component_usage):
         ["_priority_rank", "rotatiegroep", "type"],
         ascending=True,
     ).reset_index(drop=True)
-
 def maintenance_status_icon():
     try:
         component_usage = load_maintenance_data()
@@ -8884,7 +8649,6 @@ def maintenance_status_icon():
         return "✓"
     except Exception:
         return "⚠"
-
 def ride_assignment_status_icon(rides_df=None):
     try:
         if rides_df is None:
@@ -8966,7 +8730,6 @@ def ride_assignment_status_icon(rides_df=None):
         return "✓"
     except Exception:
         return "⚠️"
-
 def remove_excluded_data(df):
     out = df.copy()
     if "sport" in out.columns:
@@ -8986,7 +8749,6 @@ def remove_excluded_data(df):
             .isin(EXCLUDED_SUBSPORTS)
         ]
     return out
-
 def is_road_cycling_df(df):
     if df.empty:
         return pd.Series(False, index=df.index)
@@ -9009,7 +8771,6 @@ def is_road_cycling_df(df):
         .isin(ROAD_CYCLING_SUBSPORTS)
     )
     return sport_mask & sub_sport_mask
-
 def remove_ride_rows_from_excel_sheet(path, sheet_name, file_name):
     # delete_fast_refresh_v2_all_sheets
     path = Path(path)
@@ -9019,9 +8780,7 @@ def remove_ride_rows_from_excel_sheet(path, sheet_name, file_name):
     wb = load_workbook(path)
     try:
         removed_total = 0
-
         # Robuust: controleer alle sheets, want rides_combined.xlsx kan
-
         # een andere sheetnaam hebben dan "rides".
         for ws in wb.worksheets:
             header_to_col = {
@@ -9046,7 +8805,6 @@ def remove_ride_rows_from_excel_sheet(path, sheet_name, file_name):
         return removed_total
     finally:
         wb.close()
-
 def run_delete_ride_refresh():
     # delete_fast_refresh_v1
     scripts = [
@@ -9078,7 +8836,6 @@ def run_delete_ride_refresh():
         logs.append(f"[OK] {script_path.name} klaar.")
     st.cache_data.clear()
     return "\n".join(logs)
-
 def run_data_refresh():
     logs = []
     for script_path in REFRESH_SCRIPTS:
@@ -9104,7 +8861,6 @@ def run_data_refresh():
         logs.append(f"[OK] {script_path.name} klaar.")
     st.cache_data.clear()
     return "\n".join(logs)
-
 def render_refresh_button(button_label="Data verversen", button_key="refresh_data"):
     if st.button(button_label, key=button_key, use_container_width=True):
         with st.spinner("Data wordt ververst..."):
@@ -9116,7 +8872,6 @@ def render_refresh_button(button_label="Data verversen", button_key="refresh_dat
                 st.session_state.refresh_success = False
                 st.session_state.refresh_log = str(e)
         st.rerun()
-
 def calculate_landing_stats():
     rides, _, _, _ = load_data()
     rides = remove_excluded_data(rides)
@@ -9199,7 +8954,6 @@ def calculate_landing_stats():
         "total_rides": total_rides,
         "ticker_text": "  ******  ".join(ticker_parts),
     }
-
 def clear_overview_filter_state():
     filter_prefixes = (
         "year_",
@@ -9219,7 +8973,6 @@ def clear_overview_filter_state():
     st.session_state.chart_reset_token = (
         st.session_state.get("chart_reset_token", 0) + 1
     )
-
 def render_landing_page():
     landing_images = load_landing_images()
     landing_stats = calculate_landing_stats()
@@ -9231,17 +8984,14 @@ def render_landing_page():
     landing_button_height = "2.05rem"       # hoogte van de knoppen
     landing_button_font_size = "1.8rem"    # tekstgrootte in de knoppen
     landing_button_gap = "1.8rem"          # verticale ruimte tussen knoppen
-
     # Positie en stijl van de Ribbedebie-hoofdtekst
     ribbedebie_left = "5.2rem"              # afstand vanaf linkerkant scherm
     ribbedebie_top = "11vh"                  # afstand vanaf bovenkant scherm
     ribbedebie_font_size = "clamp(2.25rem, 6.5vw, 7rem)"  # grootte hoofdtekst
     ribbedebie_letter_spacing = "-0.11em"   # ruimte tussen letters; negatief = dichter op elkaar
     ribbedebie_line_height = "0.78"         # regelhoogte van hoofdtekst
-
     # Animatie-tweaks Ribbedebie
     TITLE_ANIMATION_SECONDS = 20  # Totale duur van 1 volledige cyclus in seconden: Ribbedebie -> stofwolk -> subtekst -> Ribbedebie terug
-
     # Hoofdtekst: "Ribbedebie"
     MAIN_FADE_IN_UNTIL = 12        # tot dit percentage fade Ribbedebie in van onzichtbaar naar zichtbaar
     MAIN_VISIBLE_UNTIL = 36        # tot dit percentage blijft Ribbedebie volledig zichtbaar
@@ -9249,18 +8999,15 @@ def render_landing_page():
     MAIN_GONE_FROM = 60            # vanaf dit percentage is Ribbedebie helemaal verdwenen
     MAIN_GONE_UNTIL = 90           # tot dit percentage blijft Ribbedebie weg
     MAIN_RESET_AT = 89             # hier wordt Ribbedebie onzichtbaar teruggezet naar normale grootte
-
     # Subtekst: "WIELRENDASHBOARD VOOR / STATISTIEKEN, INZICHTEN & ONDERHOUD"
     SUBTEXT_SHOW_FROM = 63        # Vanaf dit percentage begint de subtekst langzaam te verschijnen
     SUBTEXT_FULL_FROM = 70        # Vanaf dit percentage is de subtekst volledig zichtbaar
     SUBTEXT_FULL_UNTIL = 80       # Tot dit percentage blijft de subtekst volledig zichtbaar
     SUBTEXT_HIDE_FROM = 88       # Vanaf dit percentage verdwijnt de subtekst weer, voordat Ribbedebie terugkomt
-
     # Stofwolk laag A: de scherpere/kleinere gele wolk
     DUST_START_A = 32             # Vanaf dit percentage begint de eerste stofwolk zichtbaar te worden
     DUST_PEAK_A = 58              # Rond dit percentage is stofwolk A het felst/grootst
     DUST_END_A = 100              # Bij dit percentage is stofwolk A volledig verdwenen
-
     # Stofwolk laag B: de bredere/zachtere gele wolk
     DUST_START_B = 36             # Vanaf dit percentage begint de tweede, bredere stofwolk zichtbaar te worden
     DUST_PEAK_B = 62              # Rond dit percentage is stofwolk B het felst/grootst
@@ -9288,7 +9035,7 @@ def render_landing_page():
                 linear-gradient(135deg, #0b1726 0%, #12304f 45%, #1d4ed8 100%);
         }
         """
-    st.markdown(
+    render_safe_html(
         f"""
         <style>
         [data-testid="stSidebar"] {{
@@ -9689,16 +9436,14 @@ def render_landing_page():
             }}
         }}
         </style>
-        """,
-        unsafe_allow_html=True,
+        """
     )
-    st.markdown(
+    render_safe_html(
         f"""<div class="landing-board-ticker-wrap">
 <div class="landing-board-ticker">{ticker_text}</div>
-</div>""",
-        unsafe_allow_html=True,
+</div>"""
     )
-    st.markdown(
+    render_safe_html(
         """
         <div class="ribbedebie-title">
             <span class="ribbedebie-word">
@@ -9709,8 +9454,7 @@ def render_landing_page():
                 </span>
             </span>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
     if not screensaver_mode:
         with st.container(key="landing_button_area"):
@@ -9757,13 +9501,9 @@ def render_landing_page():
 if "show_landing" not in st.session_state:
     st.session_state.show_landing = True
 page_param = st.query_params.get("page", None)
-
 period_param = st.query_params.get("period", None)
-
 landing_param = st.query_params.get("landing", None)
-
 mode_param = st.query_params.get("mode", None)
-
 if landing_param == "1":
     st.session_state.show_landing = True
 if mode_param == "screensaver":
@@ -9781,7 +9521,6 @@ if st.session_state.show_landing:
     render_landing_page()
     st.stop()
 dashboard_bg_b64 = load_dashboard_bg()
-
 if dashboard_bg_b64:
     dashboard_bg_css = f"""
     .stApp {{
@@ -9823,7 +9562,7 @@ else:
         background: transparent !important;
     }
     """
-st.markdown(
+render_safe_html(
     f"""
     <style>
     {dashboard_bg_css}
@@ -10080,10 +9819,8 @@ st.markdown(
         border-color: rgba(31,41,55,0.18) !important;
     }}
     </style>
-    """,
-    unsafe_allow_html=True,
+    """
 )
-
 def delta_color(value):
     try:
         value = float(value)
@@ -10092,10 +9829,9 @@ def delta_color(value):
         return "#dc2626"
     except (TypeError, ValueError):
         return "#111827"
-
 def colored_metric(label, value_text, value):
     color = delta_color(value)
-    st.markdown(
+    render_safe_html(
         f"""
         <div class="custom-metric-card">
             <div class="custom-metric-label">
@@ -10105,10 +9841,8 @@ def colored_metric(label, value_text, value):
                 {value_text}
             </div>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
-
 def style_plotly(fig):
     fig.update_layout(
         paper_bgcolor="rgba(255,255,255,0)",
@@ -10152,7 +9886,6 @@ def style_plotly(fig):
         automargin=True,
     )
     return fig
-
 def render_overview_charts(plot_df, period_col, period_name, chart_key_prefix):
     if plot_df.empty:
         st.info(f"Geen {period_name.lower()}data voor deze filters.")
@@ -10284,7 +10017,6 @@ def render_overview_charts(plot_df, period_col, period_name, chart_key_prefix):
                 needs_rerun = True
     if needs_rerun:
         st.rerun()
-
 def merge_metric_and_total_plot(metric_plot, totals_plot, period_col):
     if metric_plot.empty:
         return totals_plot.copy()
@@ -10305,12 +10037,10 @@ def merge_metric_and_total_plot(metric_plot, totals_plot, period_col):
         on=period_col,
         how="left",
     )
-
 def filter_for_distance_and_time_totals(df, include_other_activities):
     if include_other_activities:
         return df.copy()
     return df[is_road_cycling_df(df)].copy()
-
 def checkbox_selector(label, options, key_prefix, default_open=False, default_checked=False):
     if not options:
         return []
@@ -10333,7 +10063,6 @@ def checkbox_selector(label, options, key_prefix, default_open=False, default_ch
                 selected.append(option)
         st.caption(f"{len(selected)}/{len(options)} geselecteerd")
         return selected
-
 def aggregate_for_period_chart(df, period_col):
     if df.empty:
         return df
@@ -10382,7 +10111,6 @@ def aggregate_for_period_chart(df, period_col):
     for col in numeric_cols:
         out[col] = pd.to_numeric(out[col], errors="coerce")
     return out
-
 def aggregate_for_day_chart(df):
     if df.empty or "start_time" not in df.columns:
         return pd.DataFrame()
@@ -10417,7 +10145,6 @@ def aggregate_for_day_chart(df):
     for col in numeric_cols:
         grouped[col] = pd.to_numeric(grouped[col], errors="coerce")
     return grouped.sort_values("day_start")
-
 def period_tile(label, key, selected=False):
     button_type = "primary" if selected else "secondary"
     if st.button(
@@ -10431,7 +10158,6 @@ def period_tile(label, key, selected=False):
         st.session_state.chart_reset_token += 1
         st.query_params.clear()
         st.rerun()
-
 def build_goal_progress_data(rides_df, goal_year, annual_goal_km=ANNUAL_GOAL_KM):
     today = pd.Timestamp.today().normalize()
     goal_rides = rides_df.copy()
@@ -10523,7 +10249,6 @@ def build_goal_progress_data(rides_df, goal_year, annual_goal_km=ANNUAL_GOAL_KM)
         "target_through_prev_month": target_through_prev_month,
         "target_through_current_month": target_through_current_month,
     }
-
 def build_eddington_data(rides_df):
     eddington_rides = rides_df.copy()
     eddington_rides = eddington_rides[is_road_cycling_df(eddington_rides)].copy()
@@ -10559,19 +10284,16 @@ def build_eddington_data(rides_df):
         "eddington": eddington,
         "eddington_df": eddington_df,
     }
-
 def fit_semicircles_to_degrees(value):
     try:
         return float(value) * (180 / 2**31)
     except (TypeError, ValueError):
         return None
-
 def fit_field(message, field_name):
     for field in message:
         if field.name == field_name:
             return field.value
     return None
-
 def safe_float(value):
     if value is None:
         return None
@@ -10579,13 +10301,11 @@ def safe_float(value):
         return float(value)
     except (TypeError, ValueError):
         return None
-
 def format_datetime_nl(value):
     dt = pd.to_datetime(value, errors="coerce")
     if pd.isna(dt):
         return ""
     return dt.strftime("%d-%m-%Y %H:%M:%S")
-
 def get_ride_title(row):
     for col in ["title", "Titel", "activity_title", "Activiteitstitel"]:
         if col in row.index:
@@ -10651,7 +10371,6 @@ def load_fit_route(file_name):
     route["distance_km"] = route["distance_m"] / 1000
     route["speed_kmh"] = route["speed_mps"] * 3.6
     return route
-
 def apply_ride_bike_assignments_to_rides(rides_df):
     if rides_df is None or rides_df.empty or "file_name" not in rides_df.columns:
         return rides_df
@@ -10704,7 +10423,6 @@ def apply_ride_bike_assignments_to_rides(rides_df):
     )
     out = out.drop(columns=["_assignment_file_name"])
     return out
-
 def unassigned_ride_warning_rows(rides_df):
     if rides_df is None or rides_df.empty:
         return pd.DataFrame()
@@ -10738,7 +10456,6 @@ def unassigned_ride_warning_rows(rides_df):
         missing_fiets
         & ~ignored_activity
     ].copy()
-
 def render_unassigned_ride_warning(rides_df):
     warning_rows = unassigned_ride_warning_rows(rides_df)
     if warning_rows.empty:
@@ -10784,7 +10501,6 @@ def render_unassigned_ride_warning(rides_df):
             width="stretch",
             hide_index=True,
         )
-
 def ride_assignment_bike_options():
     bikes = load_maintenance_input_sheet("bikes")
     if bikes is None or bikes.empty:
@@ -10812,7 +10528,6 @@ def ride_assignment_bike_options():
         label = roepnaam or volledige_naam or "Fiets"
         options.append(f"{label} ({bike_id})")
     return list(dict.fromkeys(options))
-
 def save_ride_bike_assignments_from_table(edited_table, original_table):
     required_columns = [
         "FIT file",
@@ -10945,7 +10660,6 @@ def save_ride_bike_assignments_from_table(edited_table, original_table):
     finally:
         wb.close()
     return changed_count, still_missing_files
-
 def remove_ride_assignment_rows_for_file(file_name):
     file_name = Path(str(file_name)).name.strip()
     if not file_name:
@@ -10976,7 +10690,6 @@ def remove_ride_assignment_rows_for_file(file_name):
         return len(rows_to_delete)
     finally:
         wb.close()
-
 def safe_deleted_fit_target_path(file_name):
     safe_name = Path(str(file_name)).name.strip()
     if not safe_name:
@@ -10987,7 +10700,6 @@ def safe_deleted_fit_target_path(file_name):
         return target_path
     timestamp = pd.Timestamp.now().strftime("%Y%m%d_%H%M%S")
     return FIT_DELETED_DIR / f"{target_path.stem}_{timestamp}{target_path.suffix}"
-
 def move_selected_ride_to_deleted(file_name, remove_assignment_rows=True):
     # fast_delete_no_xlsx_saves_v1
     safe_name = Path(str(file_name)).name.strip()
@@ -11005,7 +10717,6 @@ def move_selected_ride_to_deleted(file_name, remove_assignment_rows=True):
     if remove_assignment_rows:
         removed_assignment_rows = remove_ride_assignment_rows_for_file(safe_name)
     return source_path, target_path, removed_assignment_rows
-
 def remove_ride_rows_from_csv_file(path, file_name):
     # delete_ride_pipeline_source_cleanup_v1
     path = Path(path)
@@ -11029,7 +10740,6 @@ def remove_ride_rows_from_csv_file(path, file_name):
     if removed_count:
         df.loc[~mask].to_csv(path, index=False, encoding="utf-8")
     return removed_count
-
 def remove_deleted_ride_from_pipeline_sources(file_name):
     safe_name = Path(str(file_name)).name.strip()
     if not safe_name:
@@ -11047,7 +10757,6 @@ def remove_deleted_ride_from_pipeline_sources(file_name):
             safe_name,
         )
     return removed
-
 def format_removed_source_rows(removed_source_rows):
     if not removed_source_rows:
         return "geen"
@@ -11056,7 +10765,6 @@ def format_removed_source_rows(removed_source_rows):
         for name, count in removed_source_rows.items()
     ]
     return ", ".join(parts)
-
 def render_ride_detail_page(rides_df):
     selected_file_name = st.session_state.get("selected_ride_file_name")
     if not selected_file_name:
@@ -11076,10 +10784,7 @@ def render_ride_detail_page(rides_df):
             st.session_state.dashboard_page = "Ritten"
             st.rerun()
     with c_title:
-        st.markdown(
-            f'<div class="dashboard-page-title">{title}</div>',
-            unsafe_allow_html=True,
-        )
+        render_safe_html(f'<div class="dashboard-page-title">{title}</div>')
         st.caption(f"{format_datetime_nl(ride.get('start_time'))} · {selected_file_name}")
     m1, m2, m3, m4, m5 = st.columns(5)
     m1.metric(
@@ -11273,7 +10978,6 @@ def render_ride_detail_page(rides_df):
         ]
         cols = [c for c in cols if c in route_df.columns]
         st.dataframe(route_df[cols], width="stretch", hide_index=True)
-
 def render_maintenance_workspace_pills(options):
     current = st.session_state.get(
         "maintenance_workspace_tab",
@@ -11292,7 +10996,7 @@ def render_maintenance_workspace_pills(options):
     current_label = label_by_option.get(current, str(current))
     if current_label not in display_options and display_options:
         current_label = display_options[0]
-    st.markdown(
+    render_safe_html(
         """
         <style>
         /* onderhoud-tabs-niet-knoppen-v1 */
@@ -11355,8 +11059,7 @@ def render_maintenance_workspace_pills(options):
             padding: 0 !important;
         }
         </style>
-        """,
-        unsafe_allow_html=True,
+        """
     )
     selected_label = st.radio(
         "Werkruimte",
@@ -11369,12 +11072,10 @@ def render_maintenance_workspace_pills(options):
     selected_option = option_by_label.get(selected_label, current)
     st.session_state["maintenance_workspace_tab"] = selected_option
     st.session_state["maintenance_workspace_tab_radio_stable"] = selected_option
-    st.markdown(
-        '<div class="maintenance-workspace-nav-divider"></div>',
-        unsafe_allow_html=True,
+    render_safe_html(
+        '<div class="maintenance-workspace-nav-divider"></div>'
     )
     return selected_option
-
 def render_maintenance_inline_feedback():
     message = st.session_state.get("maintenance_feedback_message", "")
     level = st.session_state.get("maintenance_feedback_level", "success")
@@ -11404,9 +11105,8 @@ def render_maintenance_inline_feedback():
             st.session_state.pop("maintenance_feedback_level", None)
             st.session_state.pop("maintenance_feedback_details", None)
             st.rerun()
-
 def inject_maintenance_redesign_css():
-    st.markdown(
+    render_safe_html(
         """
         <style>
         /* onderhoud-redesign-basis-v1 */
@@ -12808,13 +12508,10 @@ def inject_maintenance_redesign_css():
             pointer-events: none !important;
         }
 </style>
-        """,
-        unsafe_allow_html=True,
+        """
     )
-
 def render_maintenance_page():
     inject_maintenance_redesign_css()
-
     # Onderhoud-paginatitel bewust verborgen: de tabs vormen hier de paginaheader.
     component_usage = load_maintenance_data()
     chain_condition_segments = load_chain_condition_segments()
@@ -12989,7 +12686,6 @@ def render_maintenance_page():
             errors="coerce",
         )
     # Type + nummer compact maken, bv:
-
     # Ketting 1, Ketting 2, Cassette, Groot kettingblad
     filtered["type_nummer"] = filtered["soort_onderdeel"].fillna("").astype(str)
     if "kettingnummer" in filtered.columns:
@@ -13150,7 +12846,6 @@ def render_maintenance_page():
         kind="stable",
     ).copy()
     table_df = filtered[display_cols].copy()
-
     def style_maintenance_row(row):
         is_mounted = str(row.get("status_berekend", "")).strip() == "Gemonteerd"
         styles = []
@@ -13415,10 +13110,9 @@ def render_maintenance_page():
                 st.rerun()
     render_component_entry_form(show_toggle=False)
     render_component_edit_form(show_toggle=False)
-    with st.expander("Onderdelenkaarten bekijken", expanded=False):
-        render_component_card_grid(filtered, component_board_group_mode)
+    # Onderdelenkaarten standaard tonen onder de statuskaarten en onderdelenbeheer.
+    render_component_card_grid(filtered, component_board_group_mode)
     # Compacte kettinggrafiek onder de tabel:
-
     # per ketting: totaal km en huidige montage naast elkaar.
     if selected_rotatiegroep != "Alle" and not chart_group_df.empty:
         group_df = chart_group_df.copy()
@@ -13538,13 +13232,9 @@ def render_maintenance_page():
                     .map(chain_label_by_component)
                     .fillna(segments_for_chart["component_id"])
                 )
-
                 # Als de laatste bekende rek/slijtage wel bekend is, maar
-
                 # ketting_conditie_segmenten geen bruikbare segmentpositie heeft,
-
                 # toon dan de volledige totaalstaaf in de laatst bekende conditie.
-
                 # Dit voorkomt dat een ketting met 0,75% rek nog groen lijkt.
                 forced_condition_rows = []
                 for _, chain_row in chain_df.iterrows():
@@ -13805,7 +13495,7 @@ def render_maintenance_page():
                     if pd.isna(value):
                         return "—"
                     return f"{float(value):.0f} km"
-                st.markdown(
+                render_safe_html(
                     f"""
                     <div class="custom-metric-card">
                         <div class="custom-metric-label">
@@ -13819,21 +13509,14 @@ def render_maintenance_page():
                             {cassette_status}
                         </div>
                     </div>
-                    """,
-                    unsafe_allow_html=True,
+                    """
                 )
 rides, weekly, monthly, yearly = load_data()
-
 rides = remove_excluded_data(rides)
-
 rides = apply_ride_bike_assignments_to_rides(rides)
-
 weekly = remove_excluded_data(weekly)
-
 monthly = remove_excluded_data(monthly)
-
 yearly = remove_excluded_data(yearly)
-
 if "dashboard_page" not in st.session_state:
     st.session_state.dashboard_page = "Overzicht"
 if "period_view" not in st.session_state:
@@ -13843,26 +13526,21 @@ if "selected_period_values" not in st.session_state:
 if "chart_reset_token" not in st.session_state:
     st.session_state.chart_reset_token = 0
 with st.sidebar:
-    st.markdown(
+    render_safe_html(
         """
         <style>
 /* safe-sidebar-mockup-v3 */
-
 /* Sidebar basis */
-
 section[data-testid="stSidebar"] {
     background: #f8fafc !important;
     border-right: 1px solid #e5e7eb !important;
 }
-
 section[data-testid="stSidebar"] .block-container {
     padding-top: 0.35rem !important;
     padding-left: 0.78rem !important;
     padding-right: 0.78rem !important;
 }
-
 /* Algemene sidebar-knoppen: meer menu, minder knop */
-
 section[data-testid="stSidebar"] div.stButton > button {
     min-height: 2.36rem !important;
     padding: 0.38rem 0.48rem !important;
@@ -13878,7 +13556,6 @@ section[data-testid="stSidebar"] div.stButton > button {
     text-align: left !important;
     transform: none !important;
 }
-
 section[data-testid="stSidebar"] div.stButton > button p {
     margin: 0 !important;
     width: 100% !important;
@@ -13891,47 +13568,36 @@ section[data-testid="stSidebar"] div.stButton > button p {
     letter-spacing: -0.012em !important;
     transform: none !important;
 }
-
 section[data-testid="stSidebar"] div.stButton > button p::first-letter {
     font-size: 1.18rem !important;
     font-weight: 560 !important;
     color: #334155 !important;
 }
-
 section[data-testid="stSidebar"] div.stButton > button:hover {
     background: #eef6f2 !important;
     border: none !important;
     box-shadow: none !important;
 }
-
 section[data-testid="stSidebar"] div.stButton > button:hover p,
-
 section[data-testid="stSidebar"] div.stButton > button:hover p::first-letter {
     color: #047857 !important;
 }
-
 /* Actieve pagina: zachte groene achtergrond zoals mockup */
-
 section[data-testid="stSidebar"] div.stButton > button[kind="primary"] {
     background: #e4f1ea !important;
     border: none !important;
     box-shadow: none !important;
 }
-
 section[data-testid="stSidebar"] div.stButton > button[kind="primary"] p,
-
 section[data-testid="stSidebar"] div.stButton > button[kind="primary"] p::first-letter {
     color: #047857 !important;
     font-weight: 700 !important;
 }
-
 /* Alleen echte navigatie-items: actief bolletje links */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_nav_"] div.stButton > button[kind="primary"] {
     position: relative !important;
     padding-left: 1.02rem !important;
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_nav_"] div.stButton > button[kind="primary"]::before {
     content: "";
     position: absolute;
@@ -13943,9 +13609,7 @@ section[data-testid="stSidebar"] [class*="st-key-sidebar_nav_"] div.stButton > b
     border-radius: 999px;
     background: #047857;
 }
-
 /* Brand: geen vlak, fiets links, titel en subtitel strak */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_brand_simple"] {
     background: transparent !important;
     background-color: transparent !important;
@@ -13954,7 +13618,6 @@ section[data-testid="stSidebar"] [class*="st-key-sidebar_brand_simple"] {
     margin: -0.18rem 0 1.05rem 0 !important;
     padding: 0 !important;
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_brand_simple_button"] button {
     position: relative !important;
     min-height: 2.16rem !important;
@@ -13970,15 +13633,12 @@ section[data-testid="stSidebar"] [class*="st-key-sidebar_brand_simple_button"] b
     text-align: left !important;
     transform: none !important;
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_brand_simple_button"] button:hover,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_brand_simple_button"] button:focus {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_brand_simple_button"] button::before {
     content: "";
     position: absolute;
@@ -13992,7 +13652,6 @@ section[data-testid="stSidebar"] [class*="st-key-sidebar_brand_simple_button"] b
     background-size: 1.82rem 1.82rem;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%23047857' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='18' cy='44' r='10'/%3E%3Ccircle cx='48' cy='44' r='10'/%3E%3Cpath d='M18 44L28 26L38 44H18Z'/%3E%3Cpath d='M28 26H40L48 44'/%3E%3Cpath d='M28 26L24 18H18'/%3E%3Cpath d='M40 26L44 18H50'/%3E%3C/svg%3E");
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_brand_simple_button"] button p {
     margin: 0 !important;
     padding: 0 !important;
@@ -14005,17 +13664,14 @@ section[data-testid="stSidebar"] [class*="st-key-sidebar_brand_simple_button"] b
     letter-spacing: -0.045em !important;
     line-height: 1 !important;
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_brand_simple_button"] button p::first-letter {
     font-size: inherit !important;
     font-weight: inherit !important;
     color: inherit !important;
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_brand_simple_button"] button:hover p {
     color: #047857 !important;
 }
-
 section[data-testid="stSidebar"] .sidebar-brand-simple-subtitle {
     margin-top: -0.03rem !important;
     margin-left: 2.28rem !important;
@@ -14029,21 +13685,16 @@ section[data-testid="stSidebar"] .sidebar-brand-simple-subtitle {
     color: #64748b !important;
     letter-spacing: -0.01em !important;
 }
-
 /* Refresh subtiel gescheiden */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_refresh_data"] {
     margin-top: 0.20rem !important;
     margin-bottom: 0.20rem !important;
 }
-
 /* Lijnen en filters */
-
 section[data-testid="stSidebar"] hr {
     border-color: #e5e7eb !important;
     margin: 0.70rem 0 !important;
 }
-
 section[data-testid="stSidebar"] h3 {
     font-size: 0.94rem !important;
     font-weight: 700 !important;
@@ -14051,91 +13702,69 @@ section[data-testid="stSidebar"] h3 {
     margin-top: 0.82rem !important;
     margin-bottom: 0.35rem !important;
 }
-
 section[data-testid="stSidebar"] details {
     background: #ffffff !important;
     border: none !important;
     border-radius: 0.78rem !important;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
 }
-
 section[data-testid="stSidebar"] details summary {
     font-size: 0.92rem !important;
     font-weight: 620 !important;
     color: #111827 !important;
 }
-
 section[data-testid="stSidebar"] div[data-testid="stCheckbox"] label p {
     font-size: 0.88rem !important;
     font-weight: 500 !important;
     color: #111827 !important;
 }
-
 /* sidebar-visible-finetune-v1 */
-
 /* Brand duidelijk hoger */
-
 section[data-testid="stSidebar"] .block-container {
     padding-top: 0.00rem !important;
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_brand_simple"] {
     margin-top: -2.10rem !important;
     margin-bottom: 1.18rem !important;
 }
-
 /* Brand-fiets groter en Ribbedebie netjes ernaast */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_brand_simple_button"] button {
     min-height: 2.80rem !important;
     padding-left: 2.78rem !important;
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_brand_simple_button"] button::before {
     left: 0.00rem !important;
     width: 2.28rem !important;
     height: 2.28rem !important;
     background-size: 2.18rem 2.18rem !important;
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_brand_simple_button"] button p {
     font-size: 1.38rem !important;
     font-weight: 820 !important;
     letter-spacing: -0.046em !important;
 }
-
 section[data-testid="stSidebar"] .sidebar-brand-simple-subtitle {
     margin-left: 2.78rem !important;
     margin-top: -0.22rem !important;
     font-size: 0.72rem !important;
 }
-
 /* Menu-items: tekstkolom optisch verder naar rechts */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_nav_"] div.stButton > button,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_refresh_data"] div.stButton > button {
     padding-left: 0.76rem !important;
     padding-right: 0.55rem !important;
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_nav_"] div.stButton > button p,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_refresh_data"] div.stButton > button p {
     white-space: pre !important;
     font-size: 0.98rem !important;
 }
-
 /* Actieve bolletje iets links van de tekst, niet door het symbool heen */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_nav_"] div.stButton > button[kind="primary"]::before {
     left: 0.24rem !important;
 }
-
 /* sidebar-brand-html-v1 */
-
 /* Schone Ribbedebie-brand: geen st.button meer, dus stabielere uitlijning */
-
 section[data-testid="stSidebar"] .sidebar-brand-home-link {
     display: flex !important;
     align-items: center !important;
@@ -14149,11 +13778,9 @@ section[data-testid="stSidebar"] .sidebar-brand-home-link {
     border: none !important;
     box-shadow: none !important;
 }
-
 section[data-testid="stSidebar"] .sidebar-brand-home-link:hover {
     text-decoration: none !important;
 }
-
 section[data-testid="stSidebar"] .sidebar-brand-home-icon {
     flex: 0 0 2.30rem !important;
     width: 2.30rem !important;
@@ -14162,7 +13789,6 @@ section[data-testid="stSidebar"] .sidebar-brand-home-icon {
     align-items: center !important;
     justify-content: center !important;
 }
-
 section[data-testid="stSidebar"] .sidebar-brand-home-icon svg {
     width: 2.18rem !important;
     height: 2.18rem !important;
@@ -14171,14 +13797,12 @@ section[data-testid="stSidebar"] .sidebar-brand-home-icon svg {
     stroke-linecap: round !important;
     stroke-linejoin: round !important;
 }
-
 section[data-testid="stSidebar"] .sidebar-brand-home-text {
     display: flex !important;
     flex-direction: column !important;
     justify-content: center !important;
     min-width: 0 !important;
 }
-
 section[data-testid="stSidebar"] .sidebar-brand-home-title {
     display: block !important;
     color: #111827 !important;
@@ -14188,7 +13812,6 @@ section[data-testid="stSidebar"] .sidebar-brand-home-title {
     line-height: 1.00 !important;
     white-space: nowrap !important;
 }
-
 section[data-testid="stSidebar"] .sidebar-brand-home-subtitle {
     display: block !important;
     margin-top: 0.16rem !important;
@@ -14199,87 +13822,59 @@ section[data-testid="stSidebar"] .sidebar-brand-home-subtitle {
     line-height: 1.05 !important;
     white-space: nowrap !important;
 }
-
 section[data-testid="stSidebar"] .sidebar-brand-home-link:hover .sidebar-brand-home-title {
     color: #047857 !important;
 }
-
 /* sidebar-brand-size-tweak-v1 */
-
 /* Alleen logo/brand finetune */
-
 section[data-testid="stSidebar"] .sidebar-brand-home-link {
     margin: -4.00rem 0 1.20rem 0 !important;
     gap: 0.70rem !important;
     padding: 0.10rem 0.10rem 0.12rem 0.05rem !important;
 }
-
 section[data-testid="stSidebar"] .sidebar-brand-home-icon {
     flex: 0 0 2.85rem !important;
     width: 2.85rem !important;
     height: 2.85rem !important;
 }
-
 section[data-testid="stSidebar"] .sidebar-brand-home-icon svg {
     width: 2.70rem !important;
     height: 2.70rem !important;
 }
-
 section[data-testid="stSidebar"] .sidebar-brand-home-title {
     font-size: 1.52rem !important;
     font-weight: 860 !important;
     letter-spacing: -0.047em !important;
     line-height: 0.98 !important;
 }
-
 section[data-testid="stSidebar"] .sidebar-brand-home-subtitle {
     margin-top: 0.10rem !important;
     font-size: 0.76rem !important;
     font-weight: 500 !important;
     line-height: 1.05 !important;
 }
-
 /* sidebar-menu-hard-clean-v1 */
-
 /* Oude pseudo-iconen hard resetten */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_refresh_data"] div.stButton > button::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button::after,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button::after,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button::after,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button::after,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button::after,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_refresh_data"] div.stButton > button::after {
     content: none !important;
     display: none !important;
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_refresh_data"] div.stButton > button {
     position: relative !important;
     display: block !important;
@@ -14297,19 +13892,12 @@ section[data-testid="stSidebar"] [class*="st-key-sidebar_refresh_data"] div.stBu
     text-align: left !important;
     overflow: visible !important;
 }
-
 /* Tekstkolom */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button p,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button p,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button p,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button p,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button p,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_refresh_data"] div.stButton > button p {
     position: absolute !important;
     left: 0 !important;
@@ -14330,37 +13918,23 @@ section[data-testid="stSidebar"] [class*="st-key-sidebar_refresh_data"] div.stBu
     letter-spacing: -0.012em !important;
     overflow: visible !important;
 }
-
 /* Oude first-letter styling neutraliseren */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button p::first-letter,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button p::first-letter,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button p::first-letter,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button p::first-letter,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button p::first-letter,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_refresh_data"] div.stButton > button p::first-letter {
     color: inherit !important;
     font-size: inherit !important;
     font-weight: inherit !important;
 }
-
 /* Eén vaste symboolkolom */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_refresh_data"] div.stButton > button p::before {
     position: absolute !important;
     left: 1.25rem !important;
@@ -14373,35 +13947,26 @@ section[data-testid="stSidebar"] [class*="st-key-sidebar_refresh_data"] div.stBu
     font-weight: 650 !important;
     line-height: 1 !important;
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button p::before {
     content: "⌂";
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button p::before {
     content: "◎";
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button p::before {
     content: "🚴";
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button p::before {
     content: "▥";
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button p::before {
     content: "⚙";
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_refresh_data"] div.stButton > button p::before {
     content: "↻";
 }
-
 /* Statuskolom rechts */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button p::after,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button p::after {
     position: absolute !important;
     right: 1.25rem !important;
@@ -14414,117 +13979,72 @@ section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButto
     font-weight: 760 !important;
     line-height: 1 !important;
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button p::after {
     content: "⚠";
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button p::after {
     content: "⚠";
 }
-
 /* Hover */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button:hover,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button:hover,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button:hover,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button:hover,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button:hover,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_refresh_data"] div.stButton > button:hover {
     background: #eef6f2 !important;
     border: none !important;
     box-shadow: none !important;
 }
-
 /* Actieve rij */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button[kind="primary"],
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button[kind="primary"],
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button[kind="primary"],
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button[kind="primary"],
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button[kind="primary"] {
     background:
         radial-gradient(circle at 0.42rem 50%, #047857 0, #047857 0.20rem, transparent 0.22rem),
-
         #e4f1ea !important;
     border: none !important;
     box-shadow: none !important;
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button[kind="primary"] p,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button[kind="primary"] p,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button[kind="primary"] p,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button[kind="primary"] p,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button[kind="primary"] p,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button[kind="primary"] p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button[kind="primary"] p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button[kind="primary"] p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button[kind="primary"] p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button[kind="primary"] p::before {
     color: #047857 !important;
     font-weight: 760 !important;
 }
-
 /* sidebar-active-menu-override-v1 */
-
 /*
    Finale override voor actieve sidebar-knoppen.
    Dit corrigeert specifiek het primary-button gedrag van Streamlit.
 */
-
 /* Eerst oude actieve button-pseudo's uitschakelen */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button[kind="primary"]::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button[kind="primary"]::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button[kind="primary"]::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button[kind="primary"]::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button[kind="primary"]::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button[kind="primary"]::after,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button[kind="primary"]::after,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button[kind="primary"]::after,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button[kind="primary"]::after,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button[kind="primary"]::after {
     content: none !important;
     display: none !important;
 }
-
 /* Actieve knop exact hetzelfde box-model geven als de normale knoppen */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button[kind="primary"],
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button[kind="primary"],
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button[kind="primary"],
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button[kind="primary"],
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button[kind="primary"] {
     position: relative !important;
     display: block !important;
@@ -14540,20 +14060,13 @@ section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButto
     text-align: left !important;
     background:
         radial-gradient(circle at 0.42rem 50%, #047857 0, #047857 0.20rem, transparent 0.22rem),
-
         #e4f1ea !important;
 }
-
 /* Actieve tekstkolom hard vastzetten */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button[kind="primary"] p,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button[kind="primary"] p,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button[kind="primary"] p,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button[kind="primary"] p,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button[kind="primary"] p {
     position: absolute !important;
     left: 0 !important;
@@ -14574,33 +14087,21 @@ section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButto
     letter-spacing: -0.012em !important;
     overflow: visible !important;
 }
-
 /* First-letter-effect ook bij actieve knop volledig uitzetten */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button[kind="primary"] p::first-letter,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button[kind="primary"] p::first-letter,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button[kind="primary"] p::first-letter,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button[kind="primary"] p::first-letter,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button[kind="primary"] p::first-letter {
     color: inherit !important;
     font-size: inherit !important;
     font-weight: inherit !important;
 }
-
 /* Actieve symbolen via p::before, niet via button::before */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button[kind="primary"] p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button[kind="primary"] p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button[kind="primary"] p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button[kind="primary"] p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button[kind="primary"] p::before {
     position: absolute !important;
     left: 1.25rem !important;
@@ -14613,31 +14114,23 @@ section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButto
     font-weight: 700 !important;
     line-height: 1 !important;
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button[kind="primary"] p::before {
     content: "⌂";
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button[kind="primary"] p::before {
     content: "◎";
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button[kind="primary"] p::before {
     content: "🚴";
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button[kind="primary"] p::before {
     content: "▥";
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button[kind="primary"] p::before {
     content: "⚙";
 }
-
 /* Actieve statussen rechts */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button[kind="primary"] p::after,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button[kind="primary"] p::after {
     position: absolute !important;
     right: 1.25rem !important;
@@ -14650,77 +14143,46 @@ section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButto
     font-weight: 760 !important;
     line-height: 1 !important;
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button[kind="primary"] p::after {
     content: "⚠";
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button[kind="primary"] p::after {
     content: "⚠";
 }
-
 /* sidebar-icon-size-interactive-v1 */
-
 /* Alleen symboolgroottes aanpassen; uitlijning blijft ongemoeid */
-
 /* Normale menu-symbolen */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_refresh_data"] div.stButton > button p::before {
     font-size: 1.9rem !important;
 }
-
 /* Actieve menu-symbool */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button[kind="primary"] p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button[kind="primary"] p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button[kind="primary"] p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button[kind="primary"] p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button[kind="primary"] p::before {
     font-size: 2.2rem !important;
 }
-
 /* Statussymbolen rechts, zoals waarschuwing/vinkje */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button p::after,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button p::after,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button[kind="primary"] p::after,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button[kind="primary"] p::after {
     font-size: 1.5rem !important;
 }
-
 /* sidebar-svg-icons-v1 */
-
 /* SVG-iconen in plaats van Unicode-symbolen */
-
 /* Basis voor alle menu-iconen */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_refresh_data"] div.stButton > button p::before {
     content: "" !important;
     display: block !important;
@@ -14737,57 +14199,41 @@ section[data-testid="stSidebar"] [class*="st-key-sidebar_refresh_data"] div.stBu
     -webkit-mask-size: contain !important;
     mask-size: contain !important;
 }
-
 /* Active iconkleur */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button[kind="primary"] p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button[kind="primary"] p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button[kind="primary"] p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button[kind="primary"] p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button[kind="primary"] p::before {
     background-color: #047857 !important;
 }
-
 /* Per menu-item het SVG-masker */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button p::before {
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%20%3Cpath%20fill=%22black%22%20d=%22M3%2010.8%2012%203l9%207.8v9.7a.8.8%200%200%201-.8.8h-5.4v-6.4H9.2v6.4H3.8a.8.8%200%200%201-.8-.8v-9.7Z%22/%3E%20%3C/svg%3E") !important;
     mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%20%3Cpath%20fill=%22black%22%20d=%22M3%2010.8%2012%203l9%207.8v9.7a.8.8%200%200%201-.8.8h-5.4v-6.4H9.2v6.4H3.8a.8.8%200%200%201-.8-.8v-9.7Z%22/%3E%20%3C/svg%3E") !important;
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button p::before {
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%20%3Cpath%20fill=%22black%22%20d=%22M12%202a10%2010%200%201%200%200%2020%2010%2010%200%200%200%200-20Zm0%202.3a7.7%207.7%200%201%201%200%2015.4%207.7%207.7%200%200%201%200-15.4Zm0%203.1a4.6%204.6%200%201%200%200%209.2%204.6%204.6%200%200%200%200-9.2Zm0%203.1a1.5%201.5%200%201%201%200%203%201.5%201.5%200%200%201%200-3Z%22/%3E%20%3C/svg%3E") !important;
     mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%20%3Cpath%20fill=%22black%22%20d=%22M12%202a10%2010%200%201%200%200%2020%2010%2010%200%200%200%200-20Zm0%202.3a7.7%207.7%200%201%201%200%2015.4%207.7%207.7%200%200%201%200-15.4Zm0%203.1a4.6%204.6%200%201%200%200%209.2%204.6%204.6%200%200%200%200-9.2Zm0%203.1a1.5%201.5%200%201%201%200%203%201.5%201.5%200%200%201%200-3Z%22/%3E%20%3C/svg%3E") !important;
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button p::before {
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%20%3Cpath%20fill=%22black%22%20d=%22M7.3%2018.5a3.3%203.3%200%201%201%200-6.6%203.3%203.3%200%200%201%200%206.6Zm0-1.8a1.5%201.5%200%201%200%200-3%201.5%201.5%200%200%200%200%203Zm9.4%201.8a3.3%203.3%200%201%201%200-6.6%203.3%203.3%200%200%201%200%206.6Zm0-1.8a1.5%201.5%200%201%200%200-3%201.5%201.5%200%200%200%200%203ZM8.6%2011.1l2.1-4H8.8V5.3h3.6l1.1%202.1h2.8v1.8h-1.9l1.3%202.4h-2L12.4%209%2010.5%2012H8.6Zm3.4%201.1H7.9l2.2-4.1%201.9%204.1Z%22/%3E%20%3C/svg%3E") !important;
     mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%20%3Cpath%20fill=%22black%22%20d=%22M7.3%2018.5a3.3%203.3%200%201%201%200-6.6%203.3%203.3%200%200%201%200%206.6Zm0-1.8a1.5%201.5%200%201%200%200-3%201.5%201.5%200%200%200%200%203Zm9.4%201.8a3.3%203.3%200%201%201%200-6.6%203.3%203.3%200%200%201%200%206.6Zm0-1.8a1.5%201.5%200%201%200%200-3%201.5%201.5%200%200%200%200%203ZM8.6%2011.1l2.1-4H8.8V5.3h3.6l1.1%202.1h2.8v1.8h-1.9l1.3%202.4h-2L12.4%209%2010.5%2012H8.6Zm3.4%201.1H7.9l2.2-4.1%201.9%204.1Z%22/%3E%20%3C/svg%3E") !important;
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button p::before {
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%20%3Cpath%20fill=%22black%22%20d=%22M8.2%203.5h2L9.5%208h4.2l.7-4.5h2L15.7%208h3.2v2h-3.5l-.6%204h3.1v2h-3.4l-.7%204.5h-2l.7-4.5H8.3l-.7%204.5h-2l.7-4.5H3.1v-2h3.5l.6-4H4.1V8h3.4l.7-4.5Zm1%206.5-.6%204h4.2l.6-4H9.2Z%22/%3E%20%3C/svg%3E") !important;
     mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%20%3Cpath%20fill=%22black%22%20d=%22M8.2%203.5h2L9.5%208h4.2l.7-4.5h2L15.7%208h3.2v2h-3.5l-.6%204h3.1v2h-3.4l-.7%204.5h-2l.7-4.5H8.3l-.7%204.5h-2l.7-4.5H3.1v-2h3.5l.6-4H4.1V8h3.4l.7-4.5Zm1%206.5-.6%204h4.2l.6-4H9.2Z%22/%3E%20%3C/svg%3E") !important;
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button p::before {
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%20%3Cpath%20fill=%22black%22%20d=%22M21.1%206.4a5.7%205.7%200%200%201-7.2%207.2l-6.6%206.6a2.4%202.4%200%200%201-3.4-3.4l6.6-6.6a5.7%205.7%200%200%201%207.2-7.2l-3.4%203.4%203.4%203.4%203.4-3.4ZM5.6%2018.9a.7.7%200%201%200%200-1.4.7.7%200%200%200%200%201.4Z%22/%3E%20%3C/svg%3E") !important;
     mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%20%3Cpath%20fill=%22black%22%20d=%22M21.1%206.4a5.7%205.7%200%200%201-7.2%207.2l-6.6%206.6a2.4%202.4%200%200%201-3.4-3.4l6.6-6.6a5.7%205.7%200%200%201%207.2-7.2l-3.4%203.4%203.4%203.4%203.4-3.4ZM5.6%2018.9a.7.7%200%201%200%200-1.4.7.7%200%200%200%200%201.4Z%22/%3E%20%3C/svg%3E") !important;
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_refresh_data"] div.stButton > button p::before {
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%20%3Cpath%20fill=%22black%22%20d=%22M12%204a8%208%200%200%201%207.3%204.7l1.1-2.4%201.8.8-2.4%205.2-5.2-2.4.8-1.8%202.1%201A6%206%200%200%200%206%2012H4a8%208%200%200%201%208-8Zm-7.8%207.7%205.2%202.4-.8%201.8-2.1-1A6%206%200%200%200%2018%2012h2a8%208%200%200%201-15.3%203.3l-1.1%202.4-1.8-.8%202.4-5.2Z%22/%3E%20%3C/svg%3E") !important;
     mask-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2024%2024%22%3E%20%3Cpath%20fill=%22black%22%20d=%22M12%204a8%208%200%200%201%207.3%204.7l1.1-2.4%201.8.8-2.4%205.2-5.2-2.4.8-1.8%202.1%201A6%206%200%200%200%206%2012H4a8%208%200%200%201%208-8Zm-7.8%207.7%205.2%202.4-.8%201.8-2.1-1A6%206%200%200%200%2018%2012h2a8%208%200%200%201-15.3%203.3l-1.1%202.4-1.8-.8%202.4-5.2Z%22/%3E%20%3C/svg%3E") !important;
 }
-
 /* Statussymbolen ook als SVG, dus geen Unicode-waarschuwing meer */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button p::after,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button p::after {
     content: "" !important;
     display: block !important;
@@ -14803,172 +14249,102 @@ section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButto
     -webkit-mask-size: contain !important;
     mask-size: contain !important;
 }
-
 /* sidebar-svg-icon-size-only-v1 */
-
 /* Alleen SVG-iconen groter/kleiner; tekst blijft exact ongemoeid */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_refresh_data"] div.stButton > button p::before {
     width: 1.52rem !important;
     height: 1.52rem !important;
     font-size: 0 !important;
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button[kind="primary"] p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button[kind="primary"] p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button[kind="primary"] p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button[kind="primary"] p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button[kind="primary"] p::before {
     width: 1.52rem !important;
     height: 1.52rem !important;
     font-size: 0 !important;
 }
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button p::after,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button p::after,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button[kind="primary"] p::after,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button[kind="primary"] p::after {
     width: 1.14rem !important;
     height: 1.14rem !important;
     font-size: 0 !important;
 }
-
 /* sidebar-menu-horizontal-position-v1 */
-
 /* Alleen horizontale positie van symbolen en tekst aanpassen */
-
 /* Normale symbolen */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_refresh_data"] div.stButton > button p::before {
     left: 0.8rem !important;
 }
-
 /* Normale tekst */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button p,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button p,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button p,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button p,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button p,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_refresh_data"] div.stButton > button p {
     padding-left: 3rem !important;
 }
-
 /* Actieve symbolen */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button[kind="primary"] p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button[kind="primary"] p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button[kind="primary"] p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button[kind="primary"] p::before,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button[kind="primary"] p::before {
     left: 0.8rem !important;
 }
-
 /* Actieve tekst */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button[kind="primary"] p,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button[kind="primary"] p,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button[kind="primary"] p,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button[kind="primary"] p,
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button[kind="primary"] p {
     padding-left: 3rem !important;
 }
-
 /* Actieve groene bolletje */
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_overzicht"] div.stButton > button[kind="primary"],
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_goal"] div.stButton > button[kind="primary"],
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_ritten"] div.stButton > button[kind="primary"],
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_eddington"] div.stButton > button[kind="primary"],
-
 section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButton > button[kind="primary"] {
     background:
         radial-gradient(circle at 0.2rem 50%, #047857 0, #047857 0.20rem, transparent 0.22rem),
-
         #e4f1ea !important;
 }
-
 </style>
-        """,
-        unsafe_allow_html=True,
+        """
     )
-
     # sidebar-brand-home-html-render-robust-v1
-    st.markdown(
+    render_safe_html(
         """<a class="sidebar-brand-home-link" href="?landing=1" target="_self" aria-label="Terug naar landing page">
 <span class="sidebar-brand-home-icon" aria-hidden="true">
-
 <svg viewBox="0 0 64 64" fill="none">
-
 <circle cx="18" cy="44" r="10"></circle>
-
 <circle cx="48" cy="44" r="10"></circle>
-
 <path d="M18 44L28 26L38 44H18Z"></path>
-
 <path d="M28 26H40L48 44"></path>
-
 <path d="M28 26L24 18H18"></path>
-
 <path d="M40 26L44 18H50"></path>
-
 </svg>
-
 </span>
-
 <span class="sidebar-brand-home-text">
-
 <span class="sidebar-brand-home-title">Ribbedebie</span>
-
 <span class="sidebar-brand-home-subtitle">Onderhoud met overzicht</span>
-
 </span>
-
-</a>""",
-        unsafe_allow_html=True,
+</a>"""
     )
     with st.container(key="sidebar_nav_overview"):
         if st.button(
@@ -15144,7 +14520,6 @@ section[data-testid="stSidebar"] [class*="st-key-sidebar_onderhoud"] div.stButto
         st.caption("Afstand/tijd: alle geselecteerde activiteiten")
     else:
         st.caption("Afstand/tijd: alleen cycling/road")
-
 def apply_ride_filters(df):
     out = df.copy()
     if selected_years and "year" in out.columns:
@@ -15162,7 +14537,6 @@ def apply_ride_filters(df):
     if show_only_hr and "has_heart_rate" in out.columns:
         out = out[out["has_heart_rate"] == 1]
     return out
-
 def apply_summary_filters(df):
     out = df.copy()
     if selected_years:
@@ -15175,10 +14549,8 @@ def apply_summary_filters(df):
     if selected_sub_sports and "sub_sport" in out.columns:
         out = out[out["sub_sport"].astype(str).isin(selected_sub_sports)]
     return out
-
 def get_selected_period_values():
     return st.session_state.get("selected_period_values", [])
-
 def update_selected_period_values_from_event(event):
     if not event:
         return False
@@ -15194,7 +14566,6 @@ def update_selected_period_values_from_event(event):
         st.session_state.selected_period_values = selected_values
         return True
     return False
-
 def get_selected_xaxis_range(period_col):
     selected_values = get_selected_period_values()
     if not selected_values:
@@ -15230,7 +14601,6 @@ def get_selected_xaxis_range(period_col):
         end = max_date.normalize() + pd.Timedelta(days=1)
         return [start, end]
     return None
-
 def get_current_period_filtered_rides(df):
     if st.session_state.dashboard_page != "Overzicht":
         return df.copy()
@@ -15269,41 +14639,29 @@ def get_current_period_filtered_rides(df):
             return out[out["start_time"].dt.normalize().isin(selected_days)].copy()
     return out
 rides_f = apply_ride_filters(rides)
-
 weekly_f = apply_summary_filters(weekly)
-
 monthly_f = apply_summary_filters(monthly)
-
 yearly_f = apply_summary_filters(yearly)
-
 rides_totals_f = filter_for_distance_and_time_totals(
     rides_f,
     include_other_activities_in_totals,
 )
-
 rides_display_f = get_current_period_filtered_rides(rides_f)
-
 rides_display_totals_f = get_current_period_filtered_rides(rides_totals_f)
-
 weekly_totals_f = filter_for_distance_and_time_totals(
     weekly_f,
     include_other_activities_in_totals,
 )
-
 monthly_totals_f = filter_for_distance_and_time_totals(
     monthly_f,
     include_other_activities_in_totals,
 )
-
 yearly_totals_f = filter_for_distance_and_time_totals(
     yearly_f,
     include_other_activities_in_totals,
 )
-
 dashboard_page = st.session_state.dashboard_page
-
 app_startup_perf_mark("voor pagina-dispatch")
-
 if dashboard_page == "10.000 km":
     goal_year_for_metrics = pd.Timestamp.today().year
     goal_metrics_data = build_goal_progress_data(
@@ -15381,9 +14739,8 @@ if dashboard_page == "Overzicht":
             gap="small",
         )
     with period_label:
-        st.markdown(
-            '<div class="nav-row-label">Overzicht</div>',
-            unsafe_allow_html=True,
+        render_safe_html(
+            '<div class="nav-row-label">Overzicht</div>'
         )
     with period1:
         period_tile(
@@ -15525,7 +14882,6 @@ if dashboard_page == "10.000 km":
         annual_goal_km=ANNUAL_GOAL_KM,
     )
     monthly_goal_df = goal_data["monthly_df"].copy()
-
     def make_goal_gauge(value):
         fig = go.Figure(
             go.Indicator(
@@ -15769,10 +15125,7 @@ if dashboard_page == "10.000 km":
         },
     )
 if dashboard_page == "Eddington":
-    st.markdown(
-        '<div class="dashboard-page-title">Eddington</div>',
-        unsafe_allow_html=True,
-    )
+    render_safe_html('<div class="dashboard-page-title">Eddington</div>')
     eddington_data = build_eddington_data(rides_f)
     eddington = eddington_data["eddington"]
     eddington_df = eddington_data["eddington_df"]
@@ -15914,11 +15267,8 @@ if dashboard_page == "Eddington":
             },
         )
         hist_source = rides_f[is_road_cycling_df(rides_f)].copy()
-
         # ==========================================
-
         # Histogram afstanden (bins van 10 km)
-
         # ==========================================
         if "distance_km" in hist_source.columns:
             distance_hist_df = hist_source.copy()
@@ -16018,9 +15368,7 @@ if dashboard_page == "Eddington":
                     },
                 )
         # ==========================================
-
         # Histogram hoogtemeters
-
         # ==========================================
         if "total_ascent_m" in hist_source.columns:
             ascent_hist_df = hist_source.copy()
@@ -16133,10 +15481,7 @@ if dashboard_page == "Ritdetail":
     render_ride_detail_page(rides)
     app_startup_perf_mark("na render_ride_detail_page")
 if dashboard_page == "Ritten":
-    st.markdown(
-        '<div class="dashboard-page-title">Ritten</div>',
-        unsafe_allow_html=True,
-    )
+    render_safe_html('<div class="dashboard-page-title">Ritten</div>')
     ride_assignment_save_message = st.session_state.pop(
         "ride_assignment_save_message",
         "",
@@ -16330,5 +15675,4 @@ if dashboard_page == "Ritten":
     else:
         st.info("Geen ritten voor deze filters.")
 app_startup_perf_mark("einde script-run")
-
 render_app_startup_perf_log()
