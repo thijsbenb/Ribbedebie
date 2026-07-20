@@ -12627,6 +12627,108 @@ def render_maintenance_page():
     ]:
         if col not in component_usage.columns:
             component_usage[col] = ""
+    # component-top-filters-v2
+    # Bovenste filters voor Onderdelen beheren.
+    # Deze delen rotatiegroep en onderdeelsoort met de acties-tab.
+    # Status delen we bewust niet: bij acties is dat actietype, bij onderdelen componentstatus.
+    def _component_top_filter_options(df, column):
+        if df is None or df.empty or column not in df.columns:
+            return ["Alle"]
+    
+        values = []
+    
+        for value in df[column].fillna("").astype(str).str.strip().tolist():
+            if not value or value.lower() in {"nan", "none", "nat", "-"}:
+                continue
+    
+            if value not in values:
+                values.append(value)
+    
+        return ["Alle"] + sorted(values, key=lambda item: str(item).lower())
+    
+    component_filter_source = component_usage.copy()
+    component_selected_fiets = st.session_state.get(
+        "maintenance_filter_fiets",
+        "Kies fiets",
+    )
+    
+    if (
+        is_real_fiets_filter(component_selected_fiets)
+        and "fiets_component" in component_filter_source.columns
+    ):
+        component_filter_source = component_filter_source[
+            component_filter_source["fiets_component"]
+            .fillna("")
+            .astype(str)
+            .str.strip()
+            .eq(str(component_selected_fiets).strip())
+        ].copy()
+    
+    component_rotatiegroep_options = _component_top_filter_options(
+        component_filter_source,
+        "rotatiegroep",
+    )
+    component_soort_options = _component_top_filter_options(
+        component_filter_source,
+        "soort_onderdeel",
+    )
+    
+    if st.session_state.get("maintenance_filter_rotatiegroep", "Alle") not in component_rotatiegroep_options:
+        st.session_state["maintenance_filter_rotatiegroep"] = "Alle"
+    
+    if st.session_state.get("maintenance_filter_soort_onderdeel", "Alle") not in component_soort_options:
+        st.session_state["maintenance_filter_soort_onderdeel"] = "Alle"
+    
+    component_filter_cols = st.columns([0.72, 1.32, 1.32, 3.0])
+    
+    with component_filter_cols[0]:
+        if st.button(
+            "↩️ Reset",
+            key="component_top_clear_filters",
+            width="stretch",
+            type="secondary",
+        ):
+            st.session_state.pop("maintenance_filter_rotatiegroep", None)
+            st.session_state.pop("maintenance_filter_soort_onderdeel", None)
+            st.session_state.component_delete_selected_id = ""
+            st.rerun()
+    
+    with component_filter_cols[1]:
+        selected_rotatiegroep = st.selectbox(
+            "Rotatiegroep",
+            component_rotatiegroep_options,
+            key="maintenance_filter_rotatiegroep",
+            label_visibility="collapsed",
+            format_func=lambda value: "Kies rotatiegroep" if value == "Alle" else value,
+        )
+    
+    with component_filter_cols[2]:
+        selected_onderdeel = st.selectbox(
+            "Onderdeelsoort",
+            component_soort_options,
+            key="maintenance_filter_soort_onderdeel",
+            label_visibility="collapsed",
+            format_func=lambda value: "Kies onderdeelsoort" if value == "Alle" else value,
+        )
+    
+    if selected_rotatiegroep != "Alle":
+        component_usage = component_usage[
+            component_usage["rotatiegroep"]
+            .fillna("")
+            .astype(str)
+            .str.strip()
+            .eq(str(selected_rotatiegroep).strip())
+        ].copy()
+    
+    if selected_onderdeel != "Alle":
+        component_usage = component_usage[
+            component_usage["soort_onderdeel"]
+            .fillna("")
+            .astype(str)
+            .str.strip()
+            .eq(str(selected_onderdeel).strip())
+        ].copy()
+    
     component_board_group_mode = render_component_summary_cards(component_usage)
     filtered = component_usage.copy()
     shared_filter_keys = [
@@ -12643,10 +12745,8 @@ def render_maintenance_page():
         "maintenance_filter_soort_onderdeel",
         "Alle",
     )
-    selected_status = st.session_state.get(
-        "maintenance_filter_status",
-        "Alle",
-    )
+    # component-top-filters-v2: statusfilter van acties-tab niet toepassen op onderdelen-tab.
+    selected_status = "Alle"
     selected_fiets = st.session_state.get(
         "maintenance_filter_fiets",
         "Kies fiets",
@@ -12739,6 +12839,544 @@ def render_maintenance_page():
             st.rerun()
         render_component_entry_form(show_toggle=False)
         return
+    # component-actions-like-toolbar-v1
+    # Werkbalk voor Onderdelen beheren, gelijk aan de acties-tab maar zonder kettingwissel.
+    component_view_mode = st.session_state.get(
+        "component_management_view_mode",
+        "Kaarten",
+    )
+
+    component_toolbar_selection_df = filtered.copy()
+
+    component_soort_order = {
+        "Cassette": 1,
+        "Ketting": 2,
+        "Groot kettingblad": 3,
+        "Klein kettingblad": 4,
+        "Voorband": 5,
+        "Achterband": 6,
+        "Binnenband voor": 7,
+        "Binnenband achter": 8,
+        "Remblokjes voor": 9,
+        "Remblokjes achter": 10,
+        "Schijfremblokjes voor": 11,
+        "Schijfremblokjes achter": 12,
+        "Remschijf voor": 13,
+        "Remschijf achter": 14,
+        "Stuurlint": 15,
+        "Pedaalplaatjes": 16,
+        "Bottom bracket": 17,
+        "Balhoofdlagers": 18,
+        "Derailleurwieltjes": 19,
+    }
+
+    if "soort_onderdeel" in component_toolbar_selection_df.columns:
+        component_toolbar_selection_df["_soort_sort"] = (
+            component_toolbar_selection_df["soort_onderdeel"]
+            .astype(str)
+            .map(component_soort_order)
+            .fillna(99)
+        )
+
+    if "rotatiegroep" in component_toolbar_selection_df.columns:
+        component_toolbar_selection_df["rotatiegroep_order"] = (
+            component_toolbar_selection_df["rotatiegroep"].apply(rotatiegroep_sort_key)
+        )
+
+    if "kettingnummer" in component_toolbar_selection_df.columns:
+        component_toolbar_selection_df["kettingnummer_sort"] = pd.to_numeric(
+            component_toolbar_selection_df["kettingnummer"],
+            errors="coerce",
+        ).fillna(999)
+    else:
+        component_toolbar_selection_df["kettingnummer_sort"] = 999
+
+    component_toolbar_sort_cols = [
+        col
+        for col in [
+            "rotatiegroep_order",
+            "rotatiegroep",
+            "_soort_sort",
+            "kettingnummer_sort",
+            "weergavenaam",
+        ]
+        if col in component_toolbar_selection_df.columns
+    ]
+
+    if component_toolbar_sort_cols:
+        component_toolbar_selection_df = component_toolbar_selection_df.sort_values(
+            component_toolbar_sort_cols,
+            ascending=True,
+            kind="stable",
+        ).copy()
+
+    selected_component_id = ""
+
+    if component_view_mode == "Compacte tabel":
+        try:
+            component_selection_state = st.session_state.get(
+                "component_usage_management_dataframe",
+                {},
+            )
+            component_selected_rows = component_selection_state.get(
+                "selection",
+                {},
+            ).get("rows", [])
+        except Exception:
+            component_selected_rows = []
+
+        if component_selected_rows:
+            selected_index = component_selected_rows[0]
+            component_selection_df_for_selection = component_toolbar_selection_df.reset_index(
+                drop=True
+            )
+
+            if 0 <= selected_index < len(component_selection_df_for_selection):
+                selected_row = component_selection_df_for_selection.iloc[selected_index]
+
+                if "component_id" in component_selection_df_for_selection.columns:
+                    selected_component_id = str(
+                        selected_row.get("component_id", "")
+                    ).strip()
+                elif "id" in component_selection_df_for_selection.columns:
+                    selected_component_id = str(
+                        selected_row.get("id", "")
+                    ).strip()
+
+    render_safe_html(
+        """
+        <style>
+        /* component-toolbar-css-align-actions-v1 */
+
+        [class*="st-key-component_add_button_toolbar"] button,
+        [class*="st-key-component_edit_button_toolbar"] button,
+        [class*="st-key-component_delete_button_toolbar"] button,
+        [class*="st-key-component_design_open_new"] button,
+        [class*="st-key-component_design_open_edit"] button,
+        [class*="st-key-component_design_prepare_delete"] button {
+            background: #ffffff !important;
+            background-color: #ffffff !important;
+            box-shadow: none !important;
+            border-radius: 0.72rem !important;
+            min-height: 2.28rem !important;
+            padding: 0.22rem 0.78rem !important;
+            font-size: 0.88rem !important;
+            font-weight: 900 !important;
+            white-space: nowrap !important;
+        }
+
+        [class*="st-key-component_add_button_toolbar"] button,
+        [class*="st-key-component_design_open_new"] button {
+            border: 1px solid #86efac !important;
+            color: #047857 !important;
+        }
+
+        [class*="st-key-component_add_button_toolbar"] button *,
+        [class*="st-key-component_design_open_new"] button * {
+            color: #047857 !important;
+        }
+
+        [class*="st-key-component_edit_button_toolbar"] button,
+        [class*="st-key-component_design_open_edit"] button {
+            border: 1px solid #bfdbfe !important;
+            color: #1d4ed8 !important;
+        }
+
+        [class*="st-key-component_edit_button_toolbar"] button *,
+        [class*="st-key-component_design_open_edit"] button * {
+            color: #1d4ed8 !important;
+        }
+
+        [class*="st-key-component_delete_button_toolbar"] button,
+        [class*="st-key-component_design_prepare_delete"] button {
+            border: 1px solid #fecaca !important;
+            color: #b91c1c !important;
+        }
+
+        [class*="st-key-component_delete_button_toolbar"] button *,
+        [class*="st-key-component_design_prepare_delete"] button * {
+            color: #b91c1c !important;
+        }
+
+        [class*="st-key-component_view_cards_inactive"] button,
+        [class*="st-key-component_view_table_inactive"] button {
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            color: #475569 !important;
+            border-radius: 0.72rem !important;
+            min-height: 2.28rem !important;
+            font-weight: 900 !important;
+            box-shadow: none !important;
+        }
+
+        [class*="st-key-component_view_cards_inactive"] button *,
+        [class*="st-key-component_view_table_inactive"] button * {
+            color: #475569 !important;
+        }
+
+        [class*="st-key-component_view_cards_active"] button,
+        [class*="st-key-component_view_table_active"] button {
+            background: #047857 !important;
+            border: 1px solid #047857 !important;
+            color: #ffffff !important;
+            border-radius: 0.72rem !important;
+            min-height: 2.28rem !important;
+            font-weight: 950 !important;
+            box-shadow: 0 3px 10px rgba(4, 120, 87, 0.16) !important;
+        }
+
+        [class*="st-key-component_view_cards_active"] button *,
+        [class*="st-key-component_view_table_active"] button * {
+            color: #ffffff !important;
+        }
+
+        [class*="st-key-component_edit_button_toolbar"] button:disabled,
+        [class*="st-key-component_delete_button_toolbar"] button:disabled,
+        [class*="st-key-component_design_open_edit"] button:disabled,
+        [class*="st-key-component_design_prepare_delete"] button:disabled {
+            opacity: 0.42 !important;
+            background: #f8fafc !important;
+            border-color: #e5e7eb !important;
+            color: #94a3b8 !important;
+        }
+
+        [class*="st-key-component_edit_button_toolbar"] button:disabled *,
+        [class*="st-key-component_delete_button_toolbar"] button:disabled *,
+        [class*="st-key-component_design_open_edit"] button:disabled *,
+        [class*="st-key-component_design_prepare_delete"] button:disabled * {
+            color: #94a3b8 !important;
+        }
+        </style>
+        """
+    )
+
+    with st.container(border=True):
+        toolbar_left, toolbar_right = st.columns([3.95, 1.45])
+
+        with toolbar_left:
+            action_cols = st.columns([0.92, 0.92, 0.92, 2.70])
+
+            with action_cols[0]:
+                with st.container(key="component_add_button_toolbar"):
+                    if st.button(
+                        "＋ Toevoegen",
+                        key="component_design_open_new",
+                        width="stretch",
+                        type="secondary",
+                        help="Nieuw onderdeel toevoegen",
+                    ):
+                        reset_component_entry_form_state()
+                        st.session_state.show_component_entry_form = True
+                        st.session_state.show_component_edit_form = False
+                        st.session_state.component_delete_selected_id = ""
+                        st.rerun()
+
+            with action_cols[1]:
+                if component_view_mode == "Compacte tabel":
+                    with st.container(key="component_edit_button_toolbar"):
+                        if st.button(
+                            "✎ Bewerken",
+                            key="component_design_open_edit",
+                            disabled=not selected_component_id,
+                            width="stretch",
+                            type="secondary",
+                            help="Geselecteerd onderdeel bewerken",
+                        ):
+                            selected_choice = component_choice_by_id(selected_component_id)
+
+                            if not selected_choice:
+                                st.error(
+                                    "Kon het geselecteerde onderdeel niet koppelen "
+                                    "aan het bewerkformulier."
+                                )
+                                return
+
+                            st.session_state.show_component_entry_form = False
+                            st.session_state.show_component_edit_form = True
+                            st.session_state.component_edit_choice = selected_choice
+                            st.session_state.component_delete_selected_id = ""
+                            st.rerun()
+                else:
+                    st.empty()
+
+            with action_cols[2]:
+                if component_view_mode == "Compacte tabel":
+                    with st.container(key="component_delete_button_toolbar"):
+                        if st.button(
+                            "🗑︎ Verwijderen",
+                            key="component_design_prepare_delete",
+                            disabled=not selected_component_id,
+                            width="stretch",
+                            type="secondary",
+                            help="Geselecteerd onderdeel verwijderen",
+                        ):
+                            st.session_state.show_component_entry_form = False
+                            st.session_state.show_component_edit_form = False
+                            st.session_state.component_edit_choice = ""
+                            st.session_state.component_delete_selected_id = selected_component_id
+                            st.session_state.confirm_delete_selected_component = False
+                            st.rerun()
+                else:
+                    st.empty()
+
+        with toolbar_right:
+            view_cols = st.columns([1, 1])
+
+            cards_active = component_view_mode == "Kaarten"
+            table_active = component_view_mode == "Compacte tabel"
+
+            with view_cols[0]:
+                with st.container(
+                    key=(
+                        "component_view_cards_active"
+                        if cards_active
+                        else "component_view_cards_inactive"
+                    )
+                ):
+                    if st.button(
+                        "Kaarten",
+                        key="component_set_view_cards",
+                        width="stretch",
+                    ):
+                        if not cards_active:
+                            st.session_state["component_management_view_mode"] = "Kaarten"
+                            st.rerun()
+
+            with view_cols[1]:
+                with st.container(
+                    key=(
+                        "component_view_table_active"
+                        if table_active
+                        else "component_view_table_inactive"
+                    )
+                ):
+                    if st.button(
+                        "Compacte tabel",
+                        key="component_set_view_table",
+                        width="stretch",
+                    ):
+                        if not table_active:
+                            st.session_state["component_management_view_mode"] = "Compacte tabel"
+                            st.rerun()
+
+    if (
+        st.session_state.get("show_component_entry_form", False)
+        or st.session_state.get("show_component_edit_form", False)
+    ):
+        render_component_entry_form(show_toggle=False)
+        render_component_edit_form(show_toggle=False)
+        return
+
+    if component_view_mode == "Kaarten":
+        render_component_card_grid(filtered, component_board_group_mode)
+        return
+
+    # component-compact-table-under-toolbar-v1
+    # Compacte tabel op exact dezelfde positie als de kaarten.
+    if component_view_mode == "Compacte tabel":
+        component_compact_df = component_toolbar_selection_df.copy()
+
+        compact_display_cols = [
+            col
+            for col in display_cols
+            if col in component_compact_df.columns
+        ]
+
+        if not compact_display_cols:
+            st.info("Geen kolommen om te tonen.")
+            return
+
+        def style_component_compact_row(row):
+            is_mounted = str(row.get("status_berekend", "")).strip() == "Gemonteerd"
+
+            styles = []
+
+            for col in row.index:
+                if is_mounted and col in primary_cols:
+                    styles.append(
+                        "background-color: rgba(219, 234, 254, 0.95); "
+                        "font-weight: 700;"
+                    )
+                elif col in secondary_cols:
+                    styles.append(
+                        "background-color: rgba(243, 244, 246, 0.72); "
+                        "color: #6b7280;"
+                    )
+                else:
+                    styles.append("")
+
+            return styles
+
+        styled_component_compact_df = component_compact_df[
+            compact_display_cols
+        ].style.apply(
+            style_component_compact_row,
+            axis=1,
+        )
+
+        event = st.dataframe(
+            styled_component_compact_df,
+            width="stretch",
+            hide_index=True,
+            key="component_usage_management_dataframe",
+            on_select="rerun",
+            selection_mode="single-row",
+            column_config={
+                "rotatiegroep": st.column_config.TextColumn(
+                    "Rotatiegroep",
+                    width="medium",
+                ),
+                "type_nummer": st.column_config.TextColumn(
+                    "Type",
+                    width="small",
+                ),
+                "km_sinds_laatste_installatie": st.column_config.NumberColumn(
+                    "Huidige montage",
+                    format="%.1f km",
+                    width="small",
+                ),
+                "km_totaal_in_gebruik": st.column_config.NumberColumn(
+                    "Totaal km",
+                    format="%.1f km",
+                    width="small",
+                ),
+                "slijtage_rek_percentage": st.column_config.NumberColumn(
+                    "Rek/slijtage",
+                    format="%.2f%%",
+                    width="small",
+                ),
+                "km_sinds_laatste_slijtagemeting": st.column_config.NumberColumn(
+                    "Sinds check",
+                    format="%.1f km",
+                    width="small",
+                ),
+                "status_berekend": st.column_config.TextColumn(
+                    "Status",
+                    width="medium",
+                ),
+                "weergavenaam": st.column_config.TextColumn(
+                    "Onderdeel",
+                    width="large",
+                ),
+                "huidige_fiets": st.column_config.TextColumn(
+                    "Gemonteerd op",
+                    width="medium",
+                ),
+                "laatste_slijtage_kmstand": st.column_config.NumberColumn(
+                    "Meting bij",
+                    format="%.1f km",
+                    width="small",
+                ),
+                "laatste_installatie_kmstand": st.column_config.NumberColumn(
+                    "Installatie bij",
+                    format="%.1f km",
+                    width="small",
+                ),
+                "laatste_demontage_kmstand": st.column_config.NumberColumn(
+                    "Demontage bij",
+                    format="%.1f km",
+                    width="small",
+                ),
+                "controle": st.column_config.TextColumn(
+                    "Controle",
+                    width="large",
+                ),
+            },
+        )
+
+        if selected_component_id:
+            st.caption(f"Geselecteerd onderdeel: {selected_component_id}")
+        else:
+            st.caption(
+                "Selecteer een rij in de compacte tabel. Daarna kun je bovenaan Bewerken of Verwijderen gebruiken."
+            )
+
+        delete_component_id = st.session_state.get(
+            "component_delete_selected_id",
+            "",
+        )
+
+        if delete_component_id:
+            delete_choice = component_choice_by_id(delete_component_id)
+
+            st.warning("Controleer het geselecteerde onderdeel vóór verwijderen.")
+
+            if delete_choice:
+                st.code(delete_choice, language="text")
+            else:
+                st.code(delete_component_id, language="text")
+
+            references = component_reference_summary(delete_component_id)
+            has_references = references["total_count"] > 0
+
+            if has_references:
+                st.error(
+                    references["summary"]
+                    + "\n\nVerwijder eerst de gekoppelde onderhoudsacties "
+                    "en/of kettingmetingen via de beheertabellen. "
+                    "Daarna kun je dit onderdeel verwijderen."
+                )
+            else:
+                st.caption(
+                    "Geen gekoppelde onderhoudsacties of kettingmetingen gevonden. "
+                    "Verwijderen is veilig als dit testdata of foutieve invoer was."
+                )
+
+            confirm_delete = st.checkbox(
+                "Ik wil dit geselecteerde onderdeel verwijderen",
+                key="confirm_delete_selected_component",
+                disabled=has_references,
+            )
+
+            c_delete_1, c_delete_2 = st.columns(2)
+
+            with c_delete_1:
+                if st.button(
+                    "🗑️ Verwijderen bevestigen",
+                    key="component_usage_table_confirm_delete",
+                    disabled=(not confirm_delete or has_references),
+                    use_container_width=True,
+                ):
+                    try:
+                        row_idx, summary = clear_component_row_by_id(
+                            delete_component_id
+                        )
+
+                        if row_idx is None:
+                            st.info(summary)
+                            return
+
+                        log = run_maintenance_workbook_full_update()
+
+                        st.session_state.refresh_success = True
+                        st.session_state.refresh_log = (
+                            f"Onderdeel verwijderd uit Excel-rij {row_idx}\n"
+                            f"{summary}\n\n{log}"
+                        )
+                        st.session_state.component_delete_selected_id = ""
+
+                        st.rerun()
+
+                    except PermissionError:
+                        st.error(
+                            "Kon het onderhoudsbestand niet opslaan. "
+                            "Sluit maintenance_v3_test.xlsx in Excel en probeer opnieuw."
+                        )
+
+                    except Exception as e:
+                        st.error(f"Onderdeel verwijderen is mislukt: {e}")
+
+            with c_delete_2:
+                if st.button(
+                    "↩️ Verwijderen annuleren",
+                    key="component_usage_table_cancel_delete",
+                    use_container_width=True,
+                ):
+                    st.session_state.component_delete_selected_id = ""
+                    st.rerun()
+
+        return
+
     action_df = build_maintenance_action_rows(filtered)
     st.markdown("### Aandachtspunten onderhoud")
     if action_df.empty:
@@ -12992,54 +13630,10 @@ def render_maintenance_page():
     ):
         st.session_state.component_delete_selected_id = ""
         st.session_state.confirm_delete_selected_component = False
-    if selected_component_id:
-        st.caption(f"Geselecteerd onderdeel: {selected_component_id}")
-    else:
-        st.caption("Selecteer een onderdeel om te bewerken of verwijderen.")
-    c1, c2, c3 = st.columns(3)
-    with c1:
-        if st.button(
-            "➕ Nieuw onderdeel toevoegen",
-            key="component_usage_table_open_new",
-            use_container_width=True,
-        ):
-            reset_component_entry_form_state()
-            st.session_state.show_component_entry_form = True
-            st.session_state.show_component_edit_form = False
-            st.session_state.component_delete_selected_id = ""
-            st.rerun()
-    with c2:
-        if st.button(
-            "✏️ Geselecteerd onderdeel bewerken",
-            key="component_usage_table_open_edit",
-            disabled=not selected_component_id,
-            use_container_width=True,
-        ):
-            selected_choice = component_choice_by_id(selected_component_id)
-            if not selected_choice:
-                st.error(
-                    "Kon het geselecteerde onderdeel niet koppelen "
-                    "aan het bewerkformulier."
-                )
-                return
-            st.session_state.show_component_entry_form = False
-            st.session_state.show_component_edit_form = True
-            st.session_state.component_edit_choice = selected_choice
-            st.session_state.component_delete_selected_id = ""
-            st.rerun()
-    with c3:
-        if st.button(
-            "🗑️ Geselecteerd onderdeel verwijderen",
-            key="component_usage_table_prepare_delete",
-            disabled=not selected_component_id,
-            use_container_width=True,
-        ):
-            st.session_state.show_component_entry_form = False
-            st.session_state.show_component_edit_form = False
-            st.session_state.component_edit_choice = ""
-            st.session_state.component_delete_selected_id = selected_component_id
-            st.session_state.confirm_delete_selected_component = False
-            st.rerun()
+    st.caption(
+        "Selecteer een rij in de compacte tabel. Daarna kun je bovenaan Bewerk of Verwijderen gebruiken."
+    )
+
     delete_component_id = st.session_state.get(
         "component_delete_selected_id",
         "",
@@ -13111,7 +13705,6 @@ def render_maintenance_page():
     render_component_entry_form(show_toggle=False)
     render_component_edit_form(show_toggle=False)
     # Onderdelenkaarten standaard tonen onder de statuskaarten en onderdelenbeheer.
-    render_component_card_grid(filtered, component_board_group_mode)
     # Compacte kettinggrafiek onder de tabel:
     # per ketting: totaal km en huidige montage naast elkaar.
     if selected_rotatiegroep != "Alle" and not chart_group_df.empty:
