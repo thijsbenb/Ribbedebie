@@ -2,7 +2,7 @@ from pathlib import Path
 from datetime import datetime
 import math
 import pandas as pd
-from fitparse import FitFile
+from rb_fit_compat_v1 import FitFile
 
 
 RIDES_CSV = Path(

@@ -171,7 +171,7 @@ VALID_VALUES = [
     {"category": "component_status", "value": "Onbekend", "label": "Onbekend", "notes": ""},
 
     {"category": "onderhoud_actie", "value": "Bestellen", "label": "Bestellen", "notes": ""},
-    {"category": "onderhoud_actie", "value": "Aanschaffen", "label": "Aanschaffen", "notes": ""},
+    {"category": "onderhoud_actie", "value": "Op voorraad", "label": "Op voorraad", "notes": ""},
     {"category": "onderhoud_actie", "value": "Installeren", "label": "Installeren", "notes": ""},
     {"category": "onderhoud_actie", "value": "Demonteren", "label": "Demonteren", "notes": ""},
     {"category": "onderhoud_actie", "value": "Vervangen", "label": "Vervangen", "notes": ""},
@@ -1106,7 +1106,7 @@ def add_onderhoud_logboek_formulas(ws, max_rows=MAX_ROWS):
 
         onderdeel_verplicht = (
             f'OR('
-            f'$B{row}="Aanschaffen",'
+            f'$B{row}="Op voorraad",'
             f'$B{row}="Installeren",'
             f'$B{row}="Demonteren",'
             f'$B{row}="Vervangen",'

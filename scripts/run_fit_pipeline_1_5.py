@@ -79,6 +79,12 @@ def main():
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     SELECTED_DIR.mkdir(parents=True, exist_ok=True)
 
+    # fit-zip-import-v1
+    from fit_zip_import_v1 import prepare_fit_input
+    prepare_fit_input(INPUT_DIR)
+    # rb-fit-duplicaten-v1
+    from rb_fit_duplicaten_v1 import skip_duplicates
+    skip_duplicates(INPUT_DIR, SELECTED_DIR)
     input_files = sorted(INPUT_DIR.rglob("*.fit"))
     print()
     print(f"FIT-bestanden in input-map: {len(input_files)}")

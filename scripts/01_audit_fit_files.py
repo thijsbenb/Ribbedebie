@@ -1,7 +1,7 @@
 #controleert welke FIT-bestanden bruikbaar zijn en maakt een auditoverzicht.# 
 
 from pathlib import Path
-from fitparse import FitFile
+from rb_fit_compat_v1 import FitFile
 import csv
 
 SOURCE_DIR = Path(

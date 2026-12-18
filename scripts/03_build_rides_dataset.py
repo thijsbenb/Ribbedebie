@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 import csv
 import math
 import pandas as pd
-from fitparse import FitFile
+from rb_fit_compat_v1 import FitFile
 
 
 FIT_DIR = Path(
@@ -462,6 +462,30 @@ def append_rows_to_output(rows: list[dict]):
     )
 
 
+# rb-hammerhead-v1
+# Generic cycling on this user's Karoo is treated as road, unless overridden.
+KAROO_GENERIC_CYCLING_IS_ROAD = True
+
+
+def rb_karoo_device(fitfile):
+    # file_id identifies the creator; device_info may describe external sensors.
+    for msg in fitfile.get_messages("file_id"):
+        fields = {f.name: f for f in msg}
+        def values(name):
+            f = fields.get(name)
+            if f is None:
+                return set()
+            return {str(getattr(f, attr, "")).strip().casefold()
+                    for attr in ("value", "raw_value")}
+        if not (values("manufacturer") & {"289", "hammerhead"}):
+            continue
+        product = values("product") | values("garmin_product")
+        if "3" in product:
+            return "Hammerhead Karoo 3"
+        return "Hammerhead Karoo"
+    return None
+
+
 def parse_fit_file(file_path: Path) -> list[dict]:
     fitfile = FitFile(str(file_path))
     fitfile.parse()
@@ -521,6 +545,12 @@ def parse_fit_file(file_path: Path) -> list[dict]:
             manufacturer = preferred_device["device_manufacturer"]
             device_product_raw = preferred_device["device_product_raw"]
             device_label = preferred_device["device_label"]
+            rb_karoo_label = rb_karoo_device(fitfile)
+            if rb_karoo_label:
+                device_label = rb_karoo_label
+                manufacturer = "hammerhead"
+                if rb_karoo_label == "Hammerhead Karoo 3":
+                    device_product_raw = 3
 
             fit_sport = clean_value(get_field(message, "sport"))
             fit_sub_sport = clean_value(get_field(message, "sub_sport"))
@@ -531,6 +561,12 @@ def parse_fit_file(file_path: Path) -> list[dict]:
                 fit_sub_sport,
                 device_product_raw,
             )
+
+            if (rb_karoo_label and KAROO_GENERIC_CYCLING_IS_ROAD
+                    and str(sport).lower() == "cycling"
+                    and str(sub_sport).lower() in ("", "generic", "none")
+                    and file_path.name not in SPORT_SUBSPORT_OVERRIDES):
+                sub_sport = "road"
 
             row = {
                 "file_name": file_path.name,

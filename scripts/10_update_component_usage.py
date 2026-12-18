@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 import re
 
 import pandas as pd
@@ -1317,7 +1317,7 @@ def build_usage(
             if not state["active"]:
                 state["status_berekend"] = "Besteld"
 
-        elif actie == "Aanschaffen":
+        elif actie in {"Aanschaffen", "Op voorraad"}:
             if not state["active"]:
                 state["status_berekend"] = "Op voorraad"
 
